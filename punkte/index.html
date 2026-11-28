@@ -57,6 +57,11 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
 .codebox{display:flex;gap:10px;margin-top:12px}
 .codebox input{font:inherit;font-size:20px;width:8em;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;text-transform:uppercase;text-align:center;letter-spacing:.1em}
 .codebox .knopf{width:auto}
+.vorab{background:var(--blau1);border-radius:14px;padding:16px 16px 14px;margin:0 0 8px}
+.vorab p{font-size:16px;line-height:1.45;color:var(--ink);margin-bottom:8px}
+.vorab ol{margin:4px 0 10px;padding-left:1.3em}
+.vorab li{font-size:16px;line-height:1.45;margin-bottom:4px}
+.vorab .frist{font-weight:700;color:var(--blau7);margin-bottom:0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -74,6 +79,8 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
   <div class="codebox"><input id="codein" maxlength="8" autocomplete="off" aria-label="Code"><button class="knopf" id="codeok">Los</button></div>
 </section>
 
+<section id="vorab" class="vorab" hidden></section>
+
 <section id="warten" class="warten" hidden>Gleich geht es los. Sobald die Runde offen ist, erscheinen hier die Prinzipien.</section>
 
 <main id="liste" hidden></main>
@@ -86,7 +93,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     <div class="rest" id="r-fehlt"></div>
   </div>
   <button class="leise" id="weg" hidden>Meine Punkte zurückziehen</button>
-  <p class="klein">Übertragen werden nur deine Punkte, deine Texte und eine Zufallskennung. Keine Namen, bitte auch keine Namen in deinen Texten. Die Verbindung läuft über den Dienst ntfy.sh und verfällt nach wenigen Stunden.</p>
+  <p class="klein" id="datenschutz">Übertragen werden nur deine Punkte, deine Texte und eine Zufallskennung. Keine Namen, bitte auch keine Namen in deinen Texten. Die Verbindung läuft über den Dienst ntfy.sh und verfällt nach wenigen Stunden.</p>
 </section>
 
 <div class="leiste" id="leiste" hidden>
@@ -97,6 +104,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
   </div>
 </div>
 
+<script src="config.js"></script>
 <script>
 (function(){
   var P = new URLSearchParams(location.search);
@@ -110,6 +118,10 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     };
     return;
   }
+  // Speicher: Google-Skript (Vorab-Runde über Tage) oder ntfy.sh (nur live, hält Stunden)
+  var GS = ((window.PK_BACKEND || {})[raum]) || '', gp = P.get('gs');
+  if (gp && /^(https:\/\/script\.google\.com\/|http:\/\/localhost[:\/])/.test(gp)) GS = gp;
+  if (GS && !/^(https:\/\/script\.google\.com\/|http:\/\/localhost[:\/])/.test(GS)) GS = '';
   var BASIS = 'https://ntfy.sh', nb = P.get('ntfy');
   if (nb && /^(https:\/\/|http:\/\/localhost[:\/])/.test(nb)) BASIS = nb.replace(/\/+$/, '');
   var THEMA = BASIS + '/tp-pk-' + raum.toLowerCase();
@@ -136,7 +148,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     var rest = max - n;
     $('noch').textContent = rest === 1 ? 'Noch 1 Punkt' : (rest === 0 ? 'Alle Punkte verteilt' : 'Noch ' + rest + ' Punkte');
     var hatText = Object.keys(stand.f).some(function(k){ return (stand.f[k] || '').trim(); });
-    $('senden').disabled = !offen || (n === 0 && !hatText);
+    $('senden').disabled = (!offen && !GS) || (n === 0 && !hatText);
     $('senden').textContent = stand.gesendet ? 'Aktualisieren' : 'Abschicken';
     $('weg').hidden = !stand.gesendet;
   }
@@ -147,12 +159,31 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     for (var i = 0; i < b.length; i++) { b[i].classList.toggle('an', i < n); b[i].setAttribute('aria-pressed', i < n ? 'true' : 'false'); }
     kt.querySelector('.zahl').textContent = n === 0 ? '' : (n === 1 ? '1 Punkt' : n + ' Punkte');
   }
+  function zeigeVorab(){
+    var v = meta.vorab, box = $('vorab'); box.textContent = '';
+    if (!v) { box.hidden = true; return; }
+    (v.vor || []).forEach(function(x){ var p = document.createElement('p'); p.textContent = x; box.appendChild(p); });
+    if (v.schritte && v.schritte.length) {
+      var ol = document.createElement('ol');
+      v.schritte.forEach(function(x){ var li = document.createElement('li'); li.textContent = x; ol.appendChild(li); });
+      box.appendChild(ol);
+    }
+    (v.nach || []).forEach(function(x){ var p = document.createElement('p'); p.textContent = x; box.appendChild(p); });
+    if (v.frist) { var f = document.createElement('p'); f.className = 'frist'; f.textContent = v.frist; box.appendChild(f); }
+    box.hidden = false;
+    if (meta.lead_vorab) $('lead').textContent = meta.lead_vorab;
+  }
+  function wann(t){
+    var d = new Date(t), z = function(n){ return (n < 10 ? '0' : '') + n; };
+    return d.getDate() + '.' + (d.getMonth() + 1) + '. um ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ' Uhr';
+  }
   function bauen(){
     var main = $('liste'); main.textContent = '';
     $('kicker').textContent = meta.kicker || 'Punkte verteilen';
     $('titel').textContent = meta.titel || 'Punkte verteilen';
     $('lead').textContent = meta.frage || '';
     document.title = meta.titel || 'Punkte verteilen';
+    zeigeVorab();
     gueltig();
     (meta.ks || []).forEach(function(k){
       var th = themen[k]; if (!th) return;
@@ -194,6 +225,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     rf();
     $('warten').hidden = true; $('liste').hidden = false; $('schluss').hidden = false; $('leiste').hidden = false;
     gebaut = true; leiste();
+    if (GS && stand.gesendet && stand.gesendetT && !$('status').textContent) status('Du hast am ' + wann(stand.gesendetT) + ' abgeschickt. Ändern geht jederzeit, dann „Aktualisieren“.');
   }
   function pruefen(){
     if (!meta) return;
@@ -209,22 +241,32 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     leiste();
   }
   function post(m){
+    if (GS) {
+      m.r = raum;
+      return fetch(GS, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(m)})
+        .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(j){ if (!j || !j.ok) { if (j && j.fehler === 'zu') offen = false; throw new Error(j && j.fehler || 'fehler'); } return j; });
+    }
     var body = JSON.stringify(m);
     if (new TextEncoder().encode(body).length > 3900) return Promise.reject(new Error('zu lang'));
-    return fetch(THEMA, {method:'POST', body: body}).then(function(r){ if (!r.ok) throw new Error(r.status); });
+    return fetch(THEMA, {method:'POST', body: body}).then(function(r){ if (!r.ok) throw new Error(r.status); return {}; });
   }
   $('senden').onclick = function(){
-    if (!offen) return;
+    if (!offen && !GS) return;
     var f = {}; Object.keys(stand.f).forEach(function(k){ var v = (stand.f[k] || '').trim(); if (v) f[k] = v.slice(0, k === 'fehlt' ? 300 : 200); });
     var t = Date.now();
     status('Wird übertragen …');
     $('senden').disabled = true;
-    post({v:1, typ:'v', id:id, p:stand.p, f:f, t:t}).then(function(){
-      stand.gesendet = true; stand.gesendetT = t; stand.geaendert = false; merken();
-      status('Angekommen. Du kannst bis zum Schluss ändern und noch einmal schicken.');
+    post({v:1, typ:'v', id:id, p:stand.p, f:f, t:t}).then(function(j){
+      offen = true; stand.gesendet = true; stand.gesendetT = (j && j.t) || t; stand.geaendert = false; merken();
+      status(GS ? 'Angekommen, danke. Ändern geht bis zum Workshop am 7. Dezember, dann einfach „Aktualisieren“.' : 'Angekommen. Du kannst bis zum Schluss ändern und noch einmal schicken.');
       leiste();
     }).catch(function(e){
-      status(e && e.message === 'zu lang' ? 'Deine Texte sind zusammen zu lang. Bitte kürze sie etwas.' : 'Das hat nicht geklappt. Bitte gleich noch einmal tippen.', true);
+      var w = e && e.message;
+      status(w === 'zu lang' ? 'Deine Texte sind zusammen zu lang. Bitte kürze sie etwas.'
+        : w === 'zu' ? 'Die Runde ist geschlossen. Danke!'
+        : w === 'punkte' ? 'Das sind mehr als ' + meta.punkte + ' Punkte. Nimm einen weg und schick noch einmal.'
+        : 'Das hat nicht geklappt. Prüf die Verbindung und tippe noch einmal.', true);
       leiste();
     });
   };
@@ -256,7 +298,25 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     es.onmessage = function(ev){ try { nimm(JSON.parse(ev.data)); } catch(e){} };
     es.onerror = function(){ if (!gebaut) $('warten').textContent = 'Verbinde … Wenn das länger dauert, die Seite neu laden.'; };
   }
-  verbinde();
+  function ladeGS(still){
+    return fetch(GS + (GS.indexOf('?') < 0 ? '?' : '&') + 'a=texte&r=' + encodeURIComponent(raum))
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){
+        if (!j || !j.ok) { $('warten').textContent = j && j.fehler === 'code' ? 'Diesen Code kenne ich nicht. Bitte den Link aus der Mail nehmen.' : 'Das hat nicht geklappt. Bitte die Seite neu laden.'; return; }
+        meta = j.meta; meta.t = meta.t || 1; themen = {};
+        (j.themen || []).forEach(function(th){ th.t = 1; themen[th.k] = th; });
+        offen = j.offen !== false; resetT = j.resetT || 0;
+        pruefen();
+      })
+      .catch(function(){ if (!gebaut) $('warten').textContent = 'Keine Verbindung. Bitte prüfen und die Seite neu laden.'; else if (!still) status('Keine Verbindung.', true); });
+  }
+  if (GS) {
+    $('warten').textContent = 'Die Prinzipien werden geladen …';
+    $('datenschutz').textContent = 'Übertragen werden nur deine Punkte, deine Texte und eine Zufallskennung. Keine Namen, bitte auch keine Namen in deinen Texten. Gespeichert wird in einem Google-Skript von Thomas Perr, nur für diese Runde.';
+    ladeGS();
+    var zuletzt = Date.now();
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden && Date.now() - zuletzt > 60000) { zuletzt = Date.now(); ladeGS(true); } });
+  } else verbinde();
 })();
 </script>
 </body>
