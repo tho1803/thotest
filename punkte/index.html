@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Punkte verteilen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--blau:#0069B4;--blau7:#004A80;--blau1:#E8F2FA;--gruen:#76B82A;--gruen7:#4F7D1C;--gruen1:#F1F8E6;--sonne:#FDF2CF;--papier:#FBFCFE;--karte:#FFFFFF;--ink:#1B2A3A;--soft:#4A5568;--leise:#6A7179;--linie:#DCE3EA;--rot:#B5452F}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--papier);color:var(--ink);font:17px/1.45 "Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:16px 16px 132px;max-width:640px;margin:0 auto;touch-action:manipulation}
+.streifen{position:fixed;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--blau) 0 70%,var(--gruen) 70% 100%)}
+header{display:flex;flex-direction:column;gap:6px;margin:4px 0 18px}
+.logo{width:132px;height:auto;margin-bottom:6px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gruen7)}
+h1{font-family:Nunito,"Open Sans",Arial,sans-serif;font-weight:800;font-size:27px;line-height:1.15;color:var(--blau)}
+.lead{color:var(--soft);font-size:16px}
+h2{font-family:Nunito,"Open Sans",Arial,sans-serif;font-weight:800;font-size:20px;line-height:1.2;color:var(--blau);margin:26px 0 10px}
+.karte{background:var(--karte);border:2px solid var(--linie);border-radius:14px;padding:14px 14px 12px;margin-bottom:10px;transition:border-color .2s,background .2s}
+.karte.hat{border-color:var(--gruen);background:var(--gruen1)}
+.karte p{font-size:16px;line-height:1.4}
+.wahl{display:flex;align-items:center;gap:10px;margin-top:10px}
+.pkt{width:38px;height:38px;border-radius:50%;border:2.5px solid var(--gruen);background:#fff;padding:0;cursor:pointer;flex:none}
+.pkt.an{background:var(--gruen);box-shadow:inset 0 0 0 3px #fff}
+.wahl .zahl{font-size:14px;color:var(--leise);margin-left:4px}
+details{margin:4px 0 6px}
+summary{cursor:pointer;color:var(--blau);font-weight:600;font-size:15px;padding:6px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ ";font-weight:700}
+details[open] summary::before{content:"− "}
+textarea{width:100%;font:inherit;font-size:16px;min-height:88px;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--blau)}
+.rest{font-size:12px;color:var(--leise);text-align:right;margin-top:2px}
+.fehlt{background:var(--sonne);border-radius:14px;padding:14px;margin-top:28px}
+.fehlt h2{margin:0 0 8px}
+.klein{font-size:13px;color:var(--leise);margin-top:22px;border-top:1px solid var(--linie);padding-top:12px}
+.leise{background:none;border:0;color:var(--leise);text-decoration:underline;font:inherit;font-size:14px;padding:10px 0;cursor:pointer}
+.leiste{position:fixed;left:0;right:0;bottom:0;background:rgba(251,252,254,.97);border-top:1px solid var(--linie);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(27,37,48,.08)}
+.leiste .innen{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.reihe{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.punktezeile{display:flex;gap:4px;flex-wrap:wrap}
+.punktezeile i{width:13px;height:13px;border-radius:50%;border:2px solid var(--gruen);display:block}
+.punktezeile i.an{background:var(--gruen)}
+.noch{font-size:15px;font-weight:600;color:var(--gruen7);white-space:nowrap}
+.knopf{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:13px 18px;background:var(--blau);color:#fff;cursor:pointer;width:100%}
+.knopf:disabled{opacity:.45}
+.status{font-size:14px;min-height:1.3em;color:var(--blau7)}
+.status.fehler{color:var(--rot)}
+.wackeln{animation:wackeln .35s}
+@keyframes wackeln{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.warten{background:var(--blau1);border-radius:14px;padding:18px;margin-top:10px;color:var(--blau7)}
+.codebox{display:flex;gap:10px;margin-top:12px}
+.codebox input{font:inherit;font-size:20px;width:8em;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;text-transform:uppercase;text-align:center;letter-spacing:.1em}
+.codebox .knopf{width:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="streifen" aria-hidden="true"></div>
+<header>
+  <img class="logo" src="bws-logo.png" alt="BildungsWerkstatt e. V.">
+  <div class="kicker" id="kicker">Punkte verteilen</div>
+  <h1 id="titel">Punkte verteilen</h1>
+  <p class="lead" id="lead"></p>
+</header>
+
+<section id="code" hidden>
+  <p class="lead">Gib den Code ein, der auf der Folie steht.</p>
+  <div class="codebox"><input id="codein" maxlength="8" autocomplete="off" aria-label="Code"><button class="knopf" id="codeok">Los</button></div>
+</section>
+
+<section id="warten" class="warten" hidden>Gleich geht es los. Sobald die Runde offen ist, erscheinen hier die Prinzipien.</section>
+
+<main id="liste" hidden></main>
+
+<section id="schluss" hidden>
+  <div class="fehlt">
+    <h2>Uns fehlt noch …</h2>
+    <p class="lead" style="margin-bottom:8px">Ein Prinzip, das in keinem Kernthema steht? Schreib es hier auf, gern mit Wozu.</p>
+    <textarea id="t-fehlt" maxlength="300" placeholder="Wir …, weil …"></textarea>
+    <div class="rest" id="r-fehlt"></div>
+  </div>
+  <button class="leise" id="weg" hidden>Meine Punkte zurückziehen</button>
+  <p class="klein">Übertragen werden nur deine Punkte, deine Texte und eine Zufallskennung. Keine Namen, bitte auch keine Namen in deinen Texten. Die Verbindung läuft über den Dienst ntfy.sh und verfällt nach wenigen Stunden.</p>
+</section>
+
+<div class="leiste" id="leiste" hidden>
+  <div class="innen">
+    <div class="reihe"><div class="punktezeile" id="punktezeile" aria-hidden="true"></div><div class="noch" id="noch"></div></div>
+    <button class="knopf" id="senden" disabled>Abschicken</button>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var P = new URLSearchParams(location.search);
+  var raum = (P.get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  var $ = function(id){ return document.getElementById(id); };
+  if (!raum) {
+    $('code').hidden = false;
+    $('codeok').onclick = function(){
+      var c = $('codein').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if (c.length >= 4) { P.set('r', c); location.search = P.toString(); }
+    };
+    return;
+  }
+  var BASIS = 'https://ntfy.sh', nb = P.get('ntfy');
+  if (nb && /^(https:\/\/|http:\/\/localhost[:\/])/.test(nb)) BASIS = nb.replace(/\/+$/, '');
+  var THEMA = BASIS + '/tp-pk-' + raum.toLowerCase();
+  function lese(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function schreibe(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  var id = lese('pk-id-' + raum);
+  if (!id) { id = Math.random().toString(36).slice(2,10); schreibe('pk-id-' + raum, id); }
+  var stand = {};
+  try { stand = JSON.parse(lese('pk-stand-' + raum) || '{}') || {}; } catch(e){ stand = {}; }
+  stand.p = stand.p || {}; stand.f = stand.f || {};
+  function merken(){ schreibe('pk-stand-' + raum, JSON.stringify(stand)); }
+
+  var meta = null, themen = {}, offen = true, offenT = 0, resetT = 0, gebaut = false, sig = '';
+  $('warten').hidden = false;
+
+  function summe(){ var s = 0; for (var k in stand.p) s += stand.p[k] || 0; return s; }
+  function gueltig(){ var ids = {}; (meta.ks || []).forEach(function(k){ (themen[k] ? themen[k].items : []).forEach(function(it){ ids[it.id] = 1; }); }); for (var k in stand.p) if (!ids[k]) delete stand.p[k]; }
+
+  function status(t, fehler){ var s = $('status'); s.textContent = t; s.className = 'status' + (fehler ? ' fehler' : ''); }
+  function leiste(){
+    var max = meta.punkte, n = summe(), z = $('punktezeile');
+    if (z.children.length !== max) { z.textContent = ''; for (var i = 0; i < max; i++) z.appendChild(document.createElement('i')); }
+    for (var j = 0; j < max; j++) z.children[j].className = j < n ? 'an' : '';
+    var rest = max - n;
+    $('noch').textContent = rest === 1 ? 'Noch 1 Punkt' : (rest === 0 ? 'Alle Punkte verteilt' : 'Noch ' + rest + ' Punkte');
+    var hatText = Object.keys(stand.f).some(function(k){ return (stand.f[k] || '').trim(); });
+    $('senden').disabled = !offen || (n === 0 && !hatText);
+    $('senden').textContent = stand.gesendet ? 'Aktualisieren' : 'Abschicken';
+    $('weg').hidden = !stand.gesendet;
+  }
+  function karteZeichnen(kt, it){
+    var n = stand.p[it.id] || 0;
+    kt.classList.toggle('hat', n > 0);
+    var b = kt.querySelectorAll('.pkt');
+    for (var i = 0; i < b.length; i++) { b[i].classList.toggle('an', i < n); b[i].setAttribute('aria-pressed', i < n ? 'true' : 'false'); }
+    kt.querySelector('.zahl').textContent = n === 0 ? '' : (n === 1 ? '1 Punkt' : n + ' Punkte');
+  }
+  function bauen(){
+    var main = $('liste'); main.textContent = '';
+    $('kicker').textContent = meta.kicker || 'Punkte verteilen';
+    $('titel').textContent = meta.titel || 'Punkte verteilen';
+    $('lead').textContent = meta.frage || '';
+    document.title = meta.titel || 'Punkte verteilen';
+    gueltig();
+    (meta.ks || []).forEach(function(k){
+      var th = themen[k]; if (!th) return;
+      var h = document.createElement('h2'); h.textContent = (th.nr ? th.nr + ' · ' : '') + th.titel; main.appendChild(h);
+      th.items.forEach(function(it){
+        var kt = document.createElement('div'); kt.className = 'karte';
+        var p = document.createElement('p'); p.textContent = it.x; kt.appendChild(p);
+        var w = document.createElement('div'); w.className = 'wahl';
+        for (var i = 1; i <= meta.max; i++) (function(i){
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'pkt';
+          b.setAttribute('aria-label', i + (i === 1 ? ' Punkt' : ' Punkte') + ' für dieses Prinzip');
+          b.onclick = function(){
+            var alt = stand.p[it.id] || 0, neu = (alt === i) ? i - 1 : i;
+            if (neu > alt && summe() - alt + neu > meta.punkte) {
+              var l = $('leiste'); l.classList.remove('wackeln'); void l.offsetWidth; l.classList.add('wackeln');
+              status('Alle ' + meta.punkte + ' Punkte sind verteilt. Nimm erst woanders einen weg.', true); return;
+            }
+            if (neu) stand.p[it.id] = neu; else delete stand.p[it.id];
+            stand.geaendert = true; merken(); karteZeichnen(kt, it); leiste();
+            if (stand.gesendet) status('Geändert. Tippe auf „Aktualisieren“, damit es ankommt.'); else status('');
+          };
+          w.appendChild(b);
+        })(i);
+        var z = document.createElement('span'); z.className = 'zahl'; w.appendChild(z);
+        kt.appendChild(w); main.appendChild(kt); karteZeichnen(kt, it);
+      });
+      var d = document.createElement('details');
+      var s = document.createElement('summary'); s.textContent = 'Ergänzen oder anders formulieren'; d.appendChild(s);
+      var ta = document.createElement('textarea'); ta.maxLength = 200; ta.placeholder = 'Was fehlt dir hier, was würdest du anders sagen?';
+      ta.value = stand.f[k] || ''; if (ta.value) d.open = true;
+      var r = document.createElement('div'); r.className = 'rest';
+      var zaehl = function(){ r.textContent = ta.value.length ? (200 - ta.value.length) + ' Zeichen frei' : ''; };
+      ta.oninput = function(){ stand.f[k] = ta.value; stand.geaendert = true; merken(); zaehl(); leiste(); };
+      zaehl(); d.appendChild(ta); d.appendChild(r); main.appendChild(d);
+    });
+    var tf = $('t-fehlt'); tf.value = stand.f.fehlt || '';
+    var rf = function(){ $('r-fehlt').textContent = tf.value.length ? (300 - tf.value.length) + ' Zeichen frei' : ''; };
+    tf.oninput = function(){ stand.f.fehlt = tf.value; stand.geaendert = true; merken(); rf(); leiste(); };
+    rf();
+    $('warten').hidden = true; $('liste').hidden = false; $('schluss').hidden = false; $('leiste').hidden = false;
+    gebaut = true; leiste();
+  }
+  function pruefen(){
+    if (!meta) return;
+    var fertig = (meta.ks || []).every(function(k){ return themen[k]; });
+    if (!fertig) return;
+    var neu = JSON.stringify([meta.t, (meta.ks || []).map(function(k){ return themen[k].t; })]);
+    if (neu !== sig) { sig = neu; bauen(); }
+    if (stand.gesendet && stand.gesendetT && stand.gesendetT < resetT) {
+      stand.gesendet = false; merken(); leiste();
+      status('Die Runde wurde neu gestartet. Bitte schick deine Punkte noch einmal.', true);
+    }
+    if (!offen) status('Die Runde ist geschlossen. Danke!');
+    leiste();
+  }
+  function post(m){
+    var body = JSON.stringify(m);
+    if (new TextEncoder().encode(body).length > 3900) return Promise.reject(new Error('zu lang'));
+    return fetch(THEMA, {method:'POST', body: body}).then(function(r){ if (!r.ok) throw new Error(r.status); });
+  }
+  $('senden').onclick = function(){
+    if (!offen) return;
+    var f = {}; Object.keys(stand.f).forEach(function(k){ var v = (stand.f[k] || '').trim(); if (v) f[k] = v.slice(0, k === 'fehlt' ? 300 : 200); });
+    var t = Date.now();
+    status('Wird übertragen …');
+    $('senden').disabled = true;
+    post({v:1, typ:'v', id:id, p:stand.p, f:f, t:t}).then(function(){
+      stand.gesendet = true; stand.gesendetT = t; stand.geaendert = false; merken();
+      status('Angekommen. Du kannst bis zum Schluss ändern und noch einmal schicken.');
+      leiste();
+    }).catch(function(e){
+      status(e && e.message === 'zu lang' ? 'Deine Texte sind zusammen zu lang. Bitte kürze sie etwas.' : 'Das hat nicht geklappt. Bitte gleich noch einmal tippen.', true);
+      leiste();
+    });
+  };
+  $('weg').onclick = function(){
+    post({v:1, typ:'v', id:id, del:true, t:Date.now()}).then(function(){
+      stand.gesendet = false; merken(); leiste(); status('Deine Punkte sind zurückgezogen. Sie bleiben hier stehen, bis du sie änderst.');
+    }).catch(function(){ status('Das hat nicht geklappt.', true); });
+  };
+
+  var gesehen = {};
+  function nimm(o){
+    if (!o || o.event !== 'message' || gesehen[o.id]) return;
+    gesehen[o.id] = 1;
+    var m; try { m = JSON.parse(o.message); } catch(e){ return; }
+    if (!m || m.v !== 1) return;
+    if (m.typ === 'meta') { if (!meta || m.t >= meta.t) meta = m; }
+    else if (m.typ === 'k' && m.k) { if (!themen[m.k] || m.t >= themen[m.k].t) themen[m.k] = m; }
+    else if (m.typ === 'status') { if (m.t >= offenT) { offen = m.offen !== false; offenT = m.t; } }
+    else if (m.typ === 'reset') { if (m.t > resetT) resetT = m.t; }
+    else return;
+    plane();
+  }
+  var geplant = false;
+  function plane(){ if (geplant) return; geplant = true; setTimeout(function(){ geplant = false; pruefen(); }, 80); }
+  var es = null;
+  function verbinde(){
+    try { es = new EventSource(THEMA + '/sse?since=all'); } catch(e){ es = null; }
+    if (!es) { status('Keine Verbindung. Bitte die Seite neu laden.', true); return; }
+    es.onmessage = function(ev){ try { nimm(JSON.parse(ev.data)); } catch(e){} };
+    es.onerror = function(){ if (!gebaut) $('warten').textContent = 'Verbinde … Wenn das länger dauert, die Seite neu laden.'; };
+  }
+  verbinde();
+})();
+</script>
+</body>
+</html>
