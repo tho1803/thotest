@@ -35,6 +35,8 @@ summary::before{content:"+ ";font-weight:700}
 details[open] summary::before{content:"− "}
 textarea{width:100%;font:inherit;font-size:16px;min-height:88px;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
 textarea:focus,input:focus{outline:none;border-color:var(--blau)}
+#t-name{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;background:#fff;color:var(--ink)}
+.name-box{margin-top:16px}
 .rest{font-size:12px;color:var(--leise);text-align:right;margin-top:2px}
 .fehlt{background:var(--sonne);border-radius:14px;padding:14px;margin-top:28px}
 .fehlt h2{margin:0 0 8px}
@@ -92,8 +94,13 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     <textarea id="t-fehlt" maxlength="300" placeholder="Wir …, weil …"></textarea>
     <div class="rest" id="r-fehlt"></div>
   </div>
+  <div class="fehlt name-box">
+    <h2>Wie soll unser Kodex heißen?</h2>
+    <p class="lead" style="margin-bottom:8px">Dein Namensvorschlag, kurz. Die häufigsten stehen am 7. Dezember zur Wahl.</p>
+    <input id="t-name" maxlength="60" placeholder="Zum Beispiel: Wie wir führen" autocomplete="off">
+  </div>
   <button class="leise" id="weg" hidden>Meine Punkte zurückziehen</button>
-  <p class="klein" id="datenschutz">Übertragen werden nur deine Punkte, deine Texte und eine Zufallskennung. Keine Namen, bitte auch keine Namen in deinen Texten. Die Verbindung läuft über den Dienst ntfy.sh und verfällt nach wenigen Stunden.</p>
+  <p class="klein" id="datenschutz">Übertragen werden nur deine Punkte, deine Texte und eine Zufallskennung. Keine Personennamen, bitte auch nicht in deinen Texten. Die Verbindung läuft über den Dienst ntfy.sh und verfällt nach wenigen Stunden.</p>
 </section>
 
 <div class="leiste" id="leiste" hidden>
@@ -223,9 +230,11 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
     var rf = function(){ $('r-fehlt').textContent = tf.value.length ? (300 - tf.value.length) + ' Zeichen frei' : ''; };
     tf.oninput = function(){ stand.f.fehlt = tf.value; stand.geaendert = true; merken(); rf(); leiste(); };
     rf();
+    var tn = $('t-name'); tn.value = stand.f.name || '';
+    tn.oninput = function(){ stand.f.name = tn.value; stand.geaendert = true; merken(); leiste(); };
     $('warten').hidden = true; $('liste').hidden = false; $('schluss').hidden = false; $('leiste').hidden = false;
     gebaut = true; leiste();
-    if (GS && stand.gesendet && stand.gesendetT && !$('status').textContent) status('Du hast am ' + wann(stand.gesendetT) + ' abgeschickt. Ändern geht jederzeit, dann „Aktualisieren“.');
+    if (GS && stand.gesendet && stand.gesendetT && !$('status').textContent) status('Du hast am ' + wann(stand.gesendetT) + ' abgeschickt. Ändern geht bis Donnerstag, 3. Dezember, dann „Aktualisieren“.');
   }
   function pruefen(){
     if (!meta) return;
@@ -253,13 +262,13 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
   }
   $('senden').onclick = function(){
     if (!offen && !GS) return;
-    var f = {}; Object.keys(stand.f).forEach(function(k){ var v = (stand.f[k] || '').trim(); if (v) f[k] = v.slice(0, k === 'fehlt' ? 300 : 200); });
+    var f = {}; Object.keys(stand.f).forEach(function(k){ var v = (stand.f[k] || '').trim(); if (v) f[k] = v.slice(0, k === 'fehlt' ? 300 : (k === 'name' ? 60 : 200)); });
     var t = Date.now();
     status('Wird übertragen …');
     $('senden').disabled = true;
     post({v:1, typ:'v', id:id, p:stand.p, f:f, t:t}).then(function(j){
       offen = true; stand.gesendet = true; stand.gesendetT = (j && j.t) || t; stand.geaendert = false; merken();
-      status(GS ? 'Angekommen, danke. Ändern geht bis zum Workshop am 7. Dezember, dann einfach „Aktualisieren“.' : 'Angekommen. Du kannst bis zum Schluss ändern und noch einmal schicken.');
+      status(GS ? 'Angekommen, danke. Ändern geht bis Donnerstag, 3. Dezember, dann einfach „Aktualisieren“.' : 'Angekommen. Du kannst bis zum Schluss ändern und noch einmal schicken.');
       leiste();
     }).catch(function(e){
       var w = e && e.message;
@@ -312,7 +321,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--blau)}
   }
   if (GS) {
     $('warten').textContent = 'Die Prinzipien werden geladen …';
-    $('datenschutz').textContent = 'Übertragen werden nur deine Punkte, deine Texte und eine Zufallskennung. Keine Namen, bitte auch keine Namen in deinen Texten. Gespeichert wird in einem Google-Skript von Thomas Perr, nur für diese Runde.';
+    $('datenschutz').textContent = 'Übertragen werden nur deine Punkte, deine Texte und eine Zufallskennung. Keine Personennamen, bitte auch nicht in deinen Texten. Gespeichert wird in einem Google-Skript von Thomas Perr, nur für diese Runde.';
     ladeGS();
     var zuletzt = Date.now();
     document.addEventListener('visibilitychange', function(){ if (!document.hidden && Date.now() - zuletzt > 60000) { zuletzt = Date.now(); ladeGS(true); } });
