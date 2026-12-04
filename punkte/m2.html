@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Modul 2 · mitmachen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--blau:#0069B4;--blau7:#004A80;--blau1:#E8F2FA;--gruen:#76B82A;--gruen7:#4F7D1C;--gruen1:#F1F8E6;--sonne:#FDF2CF;--sand:#B07A00;--orange:#FFCF8A;--orange7:#9A5200;--papier:#FBFCFE;--karte:#FFFFFF;--ink:#1B2A3A;--soft:#4A5568;--leise:#6A7179;--linie:#DCE3EA;--rot:#B4361E}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--papier);color:var(--ink);font:17px/1.45 "Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:16px 16px 40px;max-width:640px;margin:0 auto;touch-action:manipulation}
+[hidden]{display:none!important}
+.streifen{position:fixed;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--blau) 0 70%,var(--gruen) 70% 100%)}
+header{display:flex;flex-direction:column;gap:6px;margin:4px 0 16px}
+.logo{width:124px;height:auto;margin-bottom:6px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gruen7)}
+h1{font-family:Nunito,"Open Sans",Arial,sans-serif;font-weight:800;font-size:26px;line-height:1.15;color:var(--blau)}
+h2{font-family:Nunito,"Open Sans",Arial,sans-serif;font-weight:800;font-size:20px;line-height:1.2;color:var(--blau);margin:22px 0 10px}
+.lead{color:var(--soft);font-size:16px}
+.warten{background:var(--blau1);border-radius:14px;padding:18px;color:var(--blau7)}
+.status{font-size:14px;min-height:1.3em;color:var(--blau7);margin-top:10px}
+.status.fehler{color:var(--rot)}
+.knopf{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:12px;padding:14px 18px;background:var(--blau);color:#fff;cursor:pointer;width:100%}
+.knopf.zwei{background:#fff;color:var(--blau);border:2px solid var(--blau)}
+.knopf:disabled{opacity:.45}
+.leise{background:none;border:0;color:var(--leise);text-decoration:underline;font:inherit;font-size:15px;padding:10px 0;cursor:pointer}
+.klein{font-size:13px;color:var(--leise);margin-top:26px;border-top:1px solid var(--linie);padding-top:12px}
+.codebox{display:flex;gap:10px;margin-top:12px}
+.codebox input{font:inherit;font-size:20px;width:8em;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;text-transform:uppercase;text-align:center;letter-spacing:.1em}
+.codebox .knopf{width:auto}
+/* Abweichung */
+.fort{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--leise);margin-bottom:8px}
+.balken{height:6px;background:var(--linie);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.balken i{display:block;height:100%;background:var(--gruen);transition:width .3s}
+.aussage{background:#FFF7C2;border-radius:6px;padding:20px 18px;font-size:22px;line-height:1.3;font-weight:700;box-shadow:0 10px 22px rgba(80,60,0,.14);transform:rotate(-.6deg);margin:4px 2px 18px;min-height:110px;display:flex;align-items:center}
+.wahl{display:flex;flex-direction:column;gap:10px}
+.wahl button{font:inherit;text-align:left;border:0;border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-left:8px solid var(--blau);background:var(--blau1);color:var(--ink)}
+.wahl button b{font-family:Nunito,"Open Sans",Arial,sans-serif;font-size:19px;font-weight:800}
+.wahl button span{font-size:14px;color:var(--soft)}
+.wahl button[data-c="n"]{border-left-color:#E3A600;background:var(--sonne)}
+.wahl button[data-c="p"]{border-left-color:var(--gruen);background:var(--gruen1)}
+.wahl button.an{box-shadow:0 0 0 3px var(--ink) inset}
+.wahl button:active{transform:scale(.98)}
+.liste{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.zeile{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid var(--linie);border-radius:12px;padding:10px 12px;font-size:15px;cursor:pointer;text-align:left;font-family:inherit;color:inherit}
+.zeile em{flex:none;font-style:normal;font-weight:700;font-size:12px;border-radius:999px;padding:3px 9px;margin-top:2px;background:var(--blau1);color:var(--blau7)}
+.zeile em.n{background:var(--sonne);color:var(--sand)}
+.zeile em.p{background:var(--gruen1);color:var(--gruen7)}
+.fertig{background:var(--gruen1);border-radius:14px;padding:16px;color:var(--gruen7);font-weight:600;margin-bottom:10px}
+/* Fallkarten */
+.fall{background:#fff;border:2px solid var(--linie);border-left:8px solid var(--blau);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px}
+.fall:nth-child(even){border-left-color:var(--gruen)}
+.fall b{font-family:Nunito,"Open Sans",Arial,sans-serif;font-size:18px;color:var(--ink)}
+.fall span{font-size:15px;color:var(--soft)}
+.fall.mein{border-color:var(--blau);background:var(--blau1)}
+.fall.eigen{border-style:dashed;border-left-style:dashed}
+.blatt{background:#fff;border-radius:16px;padding:18px;box-shadow:0 10px 26px rgba(10,40,70,.1);display:flex;flex-direction:column;gap:12px}
+.blatt h2{margin:0}
+.blatt .situ{font-size:19px;line-height:1.4;font-weight:600}
+.blatt .kt{font-size:14px;color:var(--leise)}
+.grund{background:var(--orange);border-radius:12px;padding:14px;font-size:17px;line-height:1.4}
+.grund small{display:block;font-weight:700;color:var(--orange7);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.hinweis{background:var(--sonne);border-radius:12px;padding:12px 14px;font-size:15px}
+.dein{background:var(--blau);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.dein b{display:block;font-size:17px}
+/* Karten */
+.kts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kts button{font:inherit;font-weight:700;font-size:15px;line-height:1.25;text-align:left;border:2px solid var(--linie);border-top:6px solid var(--blau);border-radius:14px;background:#fff;padding:12px;cursor:pointer;color:var(--ink);min-height:84px}
+.kts button:nth-child(even){border-top-color:var(--gruen)}
+.kts button.an{border-color:var(--blau);background:var(--blau1)}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+textarea{width:100%;font:inherit;font-size:17px;min-height:86px;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;color:var(--ink);resize:vertical}
+textarea.g{background:#EAF7D6}
+textarea.o{background:#FFF1DC}
+textarea:focus{outline:none;border-color:var(--blau)}
+.rest{font-size:12px;color:var(--leise);text-align:right;margin-top:2px}
+.gesendet{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gesendet span{font-size:14px;font-weight:600;padding:6px 10px;border-radius:5px;background:#C9F08F}
+.gesendet span.o{background:var(--orange)}
+</style>
+</head>
+<body>
+<div class="streifen"></div>
+<header>
+  <img class="logo" src="bws-logo.png" alt="BildungsWerkstatt e. V.">
+  <p class="kicker" id="kicker">PLFUE · Modul 2</p>
+  <h1 id="titel">Mitmachen</h1>
+  <p class="lead" id="lead"></p>
+</header>
+
+<section id="code" hidden>
+  <p class="lead">Gib den Code ein, der vorne steht.</p>
+  <div class="codebox"><input id="codein" maxlength="8" autocomplete="off" inputmode="text"><button class="knopf" id="codeok">Weiter</button></div>
+</section>
+
+<div class="warten" id="warten" hidden>Verbinde …</div>
+
+<!-- Eine Abweichung, aber wovon? -->
+<section id="abw" hidden>
+  <div id="abw-frage">
+    <div class="fort"><span id="abw-nr"></span><button class="leise" id="abw-zurueck">← Zurück</button></div>
+    <div class="balken"><i id="abw-balken"></i></div>
+    <div class="aussage" id="abw-text"></div>
+    <div class="wahl" id="abw-wahl"></div>
+  </div>
+  <div id="abw-ende" hidden>
+    <div class="fertig" id="abw-fertig">Danke, angekommen. Schau nach vorn.</div>
+    <button class="knopf" id="abw-nochmal" hidden>Noch einmal schicken</button>
+    <h2>Deine Zuordnung</h2>
+    <p class="lead">Tippe eine Karte an, um sie zu ändern.</p>
+    <div class="liste" id="abw-liste"></div>
+  </div>
+</section>
+
+<!-- Fallkarten -->
+<section id="fall" hidden>
+  <div id="fall-dein" class="dein" hidden></div>
+  <div id="fall-liste"></div>
+  <div id="fall-blatt" hidden></div>
+</section>
+
+<!-- Daran merkt man es -->
+<section id="dm" hidden>
+  <div id="dm-wahl">
+    <p class="lead" style="margin-bottom:12px">Welches Kernthema hat euer Trio?</p>
+    <div class="kts" id="dm-kts"></div>
+  </div>
+  <div id="dm-form" hidden>
+    <button class="leise" id="dm-zurueck">← anderes Kernthema</button>
+    <h2 id="dm-kt"></h2>
+    <label for="dm-g">Grüne Karte: Daran merkt man es …</label>
+    <textarea class="g" id="dm-g" maxlength="140" placeholder="So konkret, dass man es sehen könnte"></textarea>
+    <p class="rest" id="dm-g-rest"></p>
+    <label for="dm-o">Orange Karte: Daran merkt man es, wenn nicht …</label>
+    <textarea class="o" id="dm-o" maxlength="140" placeholder="Was man sieht, wenn wir nicht danach arbeiten"></textarea>
+    <p class="rest" id="dm-o-rest"></p>
+    <button class="knopf" id="dm-senden" style="margin-top:14px">Abschicken</button>
+    <div class="gesendet" id="dm-gesendet"></div>
+  </div>
+</section>
+
+<p class="status" id="status"></p>
+<p class="klein">Übertragen werden nur deine Antworten und eine Zufallskennung, keine Namen. Bitte schreib auch in deine Karten keine Namen. Die Verbindung läuft über den Dienst ntfy.sh, die Daten verfallen nach wenigen Stunden.</p>
+
+<script>
+(function(){
+  var FAELLE = [{"k": "Datenblätter kommen zu spät", "s": "Eine Einrichtungsleitung reicht die Datenblätter wiederholt zu spät ein.", "kt": "3 · Selbstorganisation, Werkzeuge und KI", "g": "Die Schule liefert die Daten erst spät, sie will keine halben Blätter schicken."}, {"k": "Fehlt unentschuldigt im Standortteam", "s": "Eine Kraft fehlt unentschuldigt im Standortteam.", "kt": "2 · Treffen leiten", "g": "Das Treffen liegt in der Abholzeit, niemand sonst kann die Gruppe übernehmen."}, {"k": "Material liegt an der Schule herum", "s": "Material liegt an der Schule herum, die Schulleitung hat sich beschwert.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Der zugesagte Schrank ist seit Wochen nicht geliefert."}, {"k": "Kindernamen in einer KI", "s": "Eine Einrichtungsleitung hat Kindernamen in eine KI eingegeben, um einen Elternbrief schreiben zu lassen.", "kt": "3 und 5", "g": "Der Brief musste am selben Tag raus, die KI-Regeln kannte sie nicht."}, {"k": "Ferienplanung über Signal", "s": "Die Ferienplanung läuft über eine Signal-Gruppe, auch mit Hinweisen zu einzelnen Kindern.", "kt": "3 und 5", "g": "Am Handy ist Outlook nicht eingerichtet, über Signal erreicht sie alle sofort."}, {"k": "Lautes Reden über ein Kind am Imbiss", "s": "Mitarbeitende erzählen in der Mittagspause am Imbiss laut von einem Kind.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Der Vorfall hat sie belastet, sie wollte darüber reden."}, {"k": "Kommt zu spät ins Teamtreffen", "s": "Ein Teammitglied kommt wiederholt zu spät ins Teamtreffen.", "kt": "2 · Treffen leiten", "g": "Der Bus fährt nur alle 20 Minuten, der Dienst an der Schule endet knapp vorher."}, {"k": "Antwortet tagelang nicht auf Mails", "s": "Eine Einrichtungsleitung antwortet tagelang nicht auf Mails.", "kt": "1 · Erreichbarkeit, Kommunikation und Information", "g": "Sie ist an drei Schulen unterwegs und liest Mails nur abends."}, {"k": "Förderkräfte rauchen vor den Kindern", "s": "Die Schulleitung beschwert sich, dass Förderkräfte vor den Kindern rauchen.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Die Raucherecke der Schule liegt am Pausenhof, einen anderen Platz hat ihnen niemand genannt."}];
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function lese(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function schreibe(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  function lj(k, d){ try { return JSON.parse(lese(k) || '') || d; } catch(e){ return d; } }
+  function status(t, f){ var s = $('status'); s.textContent = t || ''; s.className = 'status' + (f ? ' fehler' : ''); }
+
+  var P = new URLSearchParams(location.search);
+  var raum = (P.get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!raum) {
+    $('code').hidden = false;
+    $('codeok').onclick = function(){ var c = $('codein').value.toUpperCase().replace(/[^A-Z0-9]/g,''); if (c.length >= 4) { P.set('r', c); location.search = P.toString(); } };
+    return;
+  }
+  var BASIS = 'https://ntfy.sh', nb = P.get('ntfy');
+  if (nb && /^(https:\/\/|http:\/\/localhost[:\/]|http:\/\/127\.0\.0\.1[:\/])/.test(nb)) BASIS = nb.replace(/\/+$/, '');
+  var THEMA = BASIS + '/tp-m2-' + raum.toLowerCase();
+  var id = lese('m2-id-' + raum);
+  if (!id) { id = Math.random().toString(36).slice(2,10); schreibe('m2-id-' + raum, id); }
+
+  function post(m){
+    m.v = 1; m.id = id; m.t = Date.now();
+    var body = JSON.stringify(m);
+    if (new TextEncoder().encode(body).length > 3900) return Promise.reject(new Error('zu lang'));
+    return fetch(THEMA, {method:'POST', body: body}).then(function(r){ if (!r.ok) throw new Error(r.status); });
+  }
+
+  var runde = null, gezeigt = '';
+  $('warten').hidden = false;
+  $('warten').textContent = 'Verbinde …';
+
+  function zeige(){
+    if (!runde) { $('warten').hidden = false; $('warten').textContent = 'Gleich geht es los. Die Runde startet vorne.'; return; }
+    var sig = runde.art + ':' + runde.rid;
+    $('warten').hidden = true;
+    ['abw','fall','dm'].forEach(function(a){ $(a).hidden = a !== runde.art; });
+    if (sig !== gezeigt) { gezeigt = sig; status(''); window.scrollTo(0,0); }
+    if (runde.art === 'abw') abwZeige();
+    else if (runde.art === 'fall') fallZeige();
+    else if (runde.art === 'dm') dmZeige();
+  }
+
+  /* ---------- Eine Abweichung, aber wovon? ---------- */
+  var SP = [{"c": "r", "k": "Regel", "t": "Gegen eine Regel", "d": "Gesetz, Aufsichtspflicht, Datenschutz, unsere Standards"}, {"c": "n", "k": "Übliches", "t": "Gegen das Übliche", "d": "„So macht man das bei uns“, meist ungeschrieben"}, {"c": "p", "k": "Kodex", "t": "Gegen unseren Kodex", "d": "einen Grundsatz, den wir heute verabschiedet haben"}];
+  function abwStand(){
+    var k = 'm2-abw-' + raum + '-' + runde.rid, s = lj(k, null);
+    if (!s || !s.ord) {
+      var ord = runde.items.map(function(it){ return it.i; });
+      for (var j = ord.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), x = ord[j]; ord[j] = ord[r]; ord[r] = x; }
+      s = {ord: ord, ans: {}, pos: 0, sent: false};
+      schreibe(k, JSON.stringify(s));
+    }
+    s.ord = s.ord.filter(function(i){ return runde.items.some(function(it){ return it.i === i; }); });
+    return s;
+  }
+  function abwMerken(s){ schreibe('m2-abw-' + raum + '-' + runde.rid, JSON.stringify(s)); }
+  function text(i){ var it = runde.items.filter(function(x){ return x.i === i; })[0]; return it ? it.x : ''; }
+  var aendern = null;
+  function abwZeige(){
+    $('kicker').textContent = 'Eine Abweichung, aber wovon?';
+    $('titel').textContent = 'Wovon weicht das ab?';
+    $('lead').textContent = 'Ordne jede Karte einer Spalte zu, so wie du es spontan siehst.';
+    var s = abwStand(), n = s.ord.length;
+    var fertig = Object.keys(s.ans).length >= n && aendern === null;
+    $('abw-frage').hidden = fertig; $('abw-ende').hidden = !fertig;
+    if (!fertig) {
+      var pos = aendern !== null ? s.ord.indexOf(aendern) : Math.min(s.pos, n - 1);
+      var i = s.ord[pos];
+      $('abw-nr').textContent = 'Karte ' + (pos + 1) + ' von ' + n;
+      $('abw-balken').style.width = (100 * Object.keys(s.ans).length / n) + '%';
+      $('abw-text').textContent = text(i);
+      $('abw-zurueck').hidden = pos === 0 || aendern !== null;
+      $('abw-wahl').innerHTML = SP.map(function(c){ return '<button data-c="' + c.c + '"' + (s.ans[i] === c.c ? ' class="an"' : '') + '><b>' + esc(c.t) + '</b><span>' + esc(c.d) + '</span></button>'; }).join('');
+      $('abw-wahl').onclick = function(e){
+        var b = e.target.closest('button'); if (!b) return;
+        s.ans[i] = b.getAttribute('data-c');
+        if (aendern !== null) { aendern = null; s.sent = false; }
+        else s.pos = Math.min(pos + 1, n);
+        abwMerken(s);
+        if (Object.keys(s.ans).length >= n && aendern === null) abwSenden(s);
+        abwZeige();
+      };
+      $('abw-zurueck').onclick = function(){ s.pos = Math.max(0, pos - 1); abwMerken(s); abwZeige(); };
+    } else {
+      $('abw-liste').innerHTML = s.ord.map(function(i){ var c = s.ans[i], sp = SP.filter(function(x){ return x.c === c; })[0]; return '<button class="zeile" data-i="' + i + '"><em class="' + c + '">' + esc(sp ? sp.k : '?') + '</em><span>' + esc(text(i)) + '</span></button>'; }).join('');
+      $('abw-liste').onclick = function(e){ var z = e.target.closest('[data-i]'); if (!z) return; aendern = +z.getAttribute('data-i'); abwZeige(); window.scrollTo(0,0); };
+      $('abw-nochmal').hidden = !!s.sent;
+      $('abw-fertig').textContent = s.sent ? 'Danke, angekommen. Schau nach vorn: Wo seid ihr euch einig, wo nicht?' : 'Noch nicht angekommen.';
+      $('abw-fertig').style.background = s.sent ? '' : '#FDE4DE';
+      $('abw-nochmal').onclick = function(){ abwSenden(s); };
+    }
+  }
+  function abwSenden(s){
+    status('Wird übertragen …');
+    post({typ:'a', rid: runde.rid, ans: s.ans}).then(function(){ s.sent = true; abwMerken(s); status(''); abwZeige(); })
+      .catch(function(){ s.sent = false; abwMerken(s); status('Das hat nicht geklappt. Prüf die Verbindung und tippe auf „Noch einmal schicken“.', true); abwZeige(); });
+  }
+
+  /* ---------- Fallkarten ---------- */
+  var offen = null;
+  function fallZeige(){
+    $('kicker').textContent = 'Übung im Trio';
+    $('titel').textContent = 'Fallkarten';
+    $('lead').textContent = 'Wähl einen Fall für dein Gespräch. Das Gegenüber liest hier den guten Grund.';
+    var mein = lj('m2-fall-' + raum + '-' + runde.rid, null);
+    $('fall-dein').hidden = mein === null;
+    if (mein !== null) $('fall-dein').innerHTML = 'Dein Fall<b>' + esc(mein < 0 ? 'Ein eigener Fall' : FAELLE[mein].k) + '</b>';
+    if (offen === null) {
+      $('fall-liste').hidden = false; $('fall-blatt').hidden = true;
+      $('fall-liste').innerHTML = FAELLE.map(function(f, i){ return '<button class="fall' + (mein === i ? ' mein' : '') + '" data-i="' + i + '"><b>' + esc(f.k) + '</b><span>' + esc(f.s) + '</span></button>'; }).join('') +
+        '<button class="fall eigen' + (mein === -1 ? ' mein' : '') + '" data-i="-1"><b>Ein eigener Fall</b><span>Ohne Namen, ohne erkennbare Details.</span></button>';
+      $('fall-liste').onclick = function(e){ var b = e.target.closest('[data-i]'); if (!b) return; offen = +b.getAttribute('data-i'); fallZeige(); window.scrollTo(0,0); };
+      return;
+    }
+    $('fall-liste').hidden = true; $('fall-blatt').hidden = false;
+    var f = offen >= 0 ? FAELLE[offen] : null, h = '<button class="leise" id="fb-zurueck">← alle Fälle</button>';
+    if (f) {
+      h += '<div class="blatt"><h2>' + esc(f.k) + '</h2><p class="situ">' + esc(f.s) + '</p><p class="kt">Grundsatz im Kodex: Kernthema ' + esc(f.kt) + '</p>' +
+        '<button class="knopf" id="fb-mein">' + (mein === offen ? '✓ Das ist mein Fall' : 'Das ist mein Fall') + '</button>' +
+        '<button class="knopf zwei" id="fb-gg">Ich bin das Gegenüber: guten Grund zeigen</button>' +
+        '<div id="fb-grund" hidden><div class="hinweis">Nur für das Gegenüber. Nicht vorlesen. Bring den Grund im Gespräch ein, wenn du danach gefragt wirst.</div><div class="grund" style="margin-top:10px"><small>Der gute Grund</small>' + esc(f.g) + '</div></div></div>';
+    } else {
+      h += '<div class="blatt"><h2>Ein eigener Fall</h2><p class="situ">Ohne Namen, ohne erkennbare Details.</p>' +
+        '<div class="hinweis">Notiere für dich: das beobachtete Verhalten, seine Wirkung, den Grundsatz, den es berührt, und eine Würdigung, die echt und konkret ist. Das Gegenüber erfindet einen guten Grund.</div>' +
+        '<button class="knopf" id="fb-mein">' + (mein === -1 ? '✓ Das ist mein Fall' : 'Das ist mein Fall') + '</button></div>';
+    }
+    $('fall-blatt').innerHTML = h;
+    $('fb-zurueck').onclick = function(){ offen = null; fallZeige(); };
+    $('fb-mein').onclick = function(){
+      var i = offen; status('Wird übertragen …');
+      post({typ:'f', rid: runde.rid, i: i}).then(function(){ schreibe('m2-fall-' + raum + '-' + runde.rid, JSON.stringify(i)); status('Angekommen.'); fallZeige(); })
+        .catch(function(){ schreibe('m2-fall-' + raum + '-' + runde.rid, JSON.stringify(i)); status('Vorne kam es nicht an, dein Fall steht trotzdem hier.', true); fallZeige(); });
+    };
+    if ($('fb-gg')) $('fb-gg').onclick = function(){ $('fb-grund').hidden = false; this.hidden = true; };
+  }
+
+  /* ---------- Daran merkt man es ---------- */
+  var dmK = null;
+  function dmZeige(){
+    $('kicker').textContent = 'Unser Kodex wird lebendig';
+    $('titel').textContent = 'Daran merkt man es';
+    $('lead').textContent = 'Eure Karten kommen direkt auf die Galerie vorne.';
+    var ks = runde.ks || [];
+    $('dm-wahl').hidden = dmK !== null; $('dm-form').hidden = dmK === null;
+    if (dmK === null) {
+      $('dm-kts').innerHTML = ks.map(function(k){ return '<button data-k="' + k.nr + '"><span style="color:var(--blau)">' + k.nr + '</span> · ' + esc(k.titel) + '</button>'; }).join('');
+      $('dm-kts').onclick = function(e){ var b = e.target.closest('[data-k]'); if (!b) return; dmK = +b.getAttribute('data-k'); dmZeige(); window.scrollTo(0,0); };
+      return;
+    }
+    var k = ks.filter(function(x){ return x.nr === dmK; })[0];
+    $('dm-kt').textContent = dmK + ' · ' + (k ? k.titel : '');
+    var schon = lj('m2-dm-' + raum + '-' + runde.rid, []).filter(function(c){ return c.k === dmK; });
+    $('dm-gesendet').innerHTML = schon.map(function(c){ return (c.g ? '<span>' + esc(c.g) + '</span>' : '') + (c.o ? '<span class="o">' + esc(c.o) + '</span>' : ''); }).join('');
+    $('dm-zurueck').onclick = function(){ dmK = null; dmZeige(); };
+    function rest(){ $('dm-g-rest').textContent = $('dm-g').value.length ? (140 - $('dm-g').value.length) + ' Zeichen frei' : ''; $('dm-o-rest').textContent = $('dm-o').value.length ? (140 - $('dm-o').value.length) + ' Zeichen frei' : ''; }
+    $('dm-g').oninput = rest; $('dm-o').oninput = rest; rest();
+    $('dm-senden').onclick = function(){
+      var g = $('dm-g').value.trim().slice(0,140), o = $('dm-o').value.trim().slice(0,140);
+      if (!g && !o) { status('Schreib mindestens eine Karte.', true); return; }
+      var cid = id + '-' + Date.now().toString(36);
+      $('dm-senden').disabled = true; status('Wird übertragen …');
+      post({typ:'c', rid: runde.rid, cid: cid, k: dmK, g: g, o: o}).then(function(){
+        var a = lj('m2-dm-' + raum + '-' + runde.rid, []); a.push({k: dmK, g: g, o: o}); schreibe('m2-dm-' + raum + '-' + runde.rid, JSON.stringify(a));
+        $('dm-g').value = ''; $('dm-o').value = ''; $('dm-senden').disabled = false; status('Angekommen. Noch eine Karte? Einfach weiterschreiben.'); dmZeige();
+      }).catch(function(e){ $('dm-senden').disabled = false; status(e && e.message === 'zu lang' ? 'Das ist zu lang. Bitte kürzen.' : 'Das hat nicht geklappt. Prüf die Verbindung und tippe noch einmal.', true); });
+    };
+  }
+
+  /* ---------- Verbindung ---------- */
+  var gesehen = {};
+  function nimm(o){
+    if (!o || o.event !== 'message' || gesehen[o.id]) return;
+    gesehen[o.id] = 1;
+    var m; try { m = JSON.parse(o.message); } catch(e){ return; }
+    if (!m || m.v !== 1 || m.typ !== 'runde') return;
+    if (!runde || m.t >= runde.t) { if (!runde || runde.rid !== m.rid) { offen = null; dmK = null; aendern = null; } runde = m; plane(); }
+  }
+  var geplant = false;
+  function plane(){ if (geplant) return; geplant = true; setTimeout(function(){ geplant = false; zeige(); }, 60); }
+  var es = null, bereit = false;
+  function verbinde(){
+    try { es = new EventSource(THEMA + '/sse?since=all'); } catch(e){ es = null; }
+    if (!es) { $('warten').textContent = 'Keine Verbindung. Bitte die Seite neu laden.'; return; }
+    es.onopen = function(){ bereit = true; setTimeout(function(){ if (!runde) zeige(); }, 900); };
+    es.onmessage = function(ev){ try { nimm(JSON.parse(ev.data)); } catch(e){} };
+    es.onerror = function(){ if (!runde) $('warten').textContent = 'Verbinde … Wenn das länger dauert, die Seite neu laden.'; };
+  }
+  verbinde();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && es && es.readyState === 2) { es.close(); verbinde(); } });
+})();
+</script>
+</body>
+</html>
