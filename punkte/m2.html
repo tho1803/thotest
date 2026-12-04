@@ -68,20 +68,32 @@ h2{font-family:Nunito,"Open Sans",Arial,sans-serif;font-weight:800;font-size:20p
 .hinweis{background:var(--sonne);border-radius:12px;padding:12px 14px;font-size:15px}
 .dein{background:var(--blau);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 .dein b{display:block;font-size:17px}
-/* Karten */
-.kts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kts button{font:inherit;font-weight:700;font-size:15px;line-height:1.25;text-align:left;border:2px solid var(--linie);border-top:6px solid var(--blau);border-radius:14px;background:#fff;padding:12px;cursor:pointer;color:var(--ink);min-height:84px}
-.kts button:nth-child(even){border-top-color:var(--gruen)}
-.kts button.an{border-color:var(--blau);background:var(--blau1)}
-label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
-textarea{width:100%;font:inherit;font-size:17px;min-height:86px;padding:10px 12px;border:2px solid var(--linie);border-radius:12px;color:var(--ink);resize:vertical}
-textarea.g{background:#EAF7D6}
-textarea.o{background:#FFF1DC}
-textarea:focus{outline:none;border-color:var(--blau)}
-.rest{font-size:12px;color:var(--leise);text-align:right;margin-top:2px}
-.gesendet{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.gesendet span{font-size:14px;font-weight:600;padding:6px 10px;border-radius:5px;background:#C9F08F}
-.gesendet span.o{background:var(--orange)}
+/* Gruppenergebnis und Ergebnis-Seite */
+.gruppe{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.gz{background:#fff;border:2px solid var(--linie);border-radius:12px;padding:10px 12px;font-size:15px}
+.gz.uneins{border-color:#E07B00;background:#FFF1DC}
+.gz .hb{display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--linie);margin:8px 0 4px}
+.gz .hb b{display:block;height:100%}
+.hb .r{background:var(--blau)}.hb .n{background:#E3A600}.hb .p{background:var(--gruen)}
+.gz small{font-size:12px;color:var(--leise);font-weight:600}
+.gz.uneins small{color:var(--orange7)}
+.wahlen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.wahlen button{font:inherit;font-weight:700;text-align:left;border:2px solid var(--linie);border-left:8px solid var(--blau);border-radius:14px;background:#fff;padding:16px;cursor:pointer;color:var(--ink);min-height:96px}
+.wahlen button:nth-child(2){border-left-color:var(--gruen)}
+body.erg{max-width:1400px;padding:20px 28px 40px}
+body.erg .logo{width:150px}
+body.erg h1{font-size:40px}
+.erg-kopf{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.erg-n{font-family:Nunito,"Open Sans",Arial,sans-serif;font-weight:800;font-size:26px;color:var(--gruen7)}
+.spalten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.spalte{background:var(--blau1);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:280px}
+.spalte.n{background:var(--sonne)}.spalte.p{background:var(--gruen1)}
+.spalte h2{margin:0;font-size:24px}
+.spalte .gz{font-size:20px;line-height:1.3}
+.spalte .gz small{font-size:14px}
+.spalte .gz .hb{height:12px}
+@media (max-width:820px){.spalten{grid-template-columns:1fr}body.erg h1{font-size:28px}}
+.knopf.klein{width:auto;font-size:15px;padding:10px 14px}
 </style>
 </head>
 <body>
@@ -98,7 +110,10 @@ textarea:focus{outline:none;border-color:var(--blau)}
   <div class="codebox"><input id="codein" maxlength="8" autocomplete="off" inputmode="text"><button class="knopf" id="codeok">Weiter</button></div>
 </section>
 
-<div class="warten" id="warten" hidden>Verbinde …</div>
+<section id="wahl" hidden>
+  <p class="lead">Was ist gerade dran?</p>
+  <div class="wahlen"><button data-m="abw">Eine Abweichung, aber wovon?</button><button data-m="fall">Fallkarten</button></div>
+</section>
 
 <!-- Eine Abweichung, aber wovon? -->
 <section id="abw" hidden>
@@ -109,12 +124,21 @@ textarea:focus{outline:none;border-color:var(--blau)}
     <div class="wahl" id="abw-wahl"></div>
   </div>
   <div id="abw-ende" hidden>
-    <div class="fertig" id="abw-fertig">Danke, angekommen. Schau nach vorn.</div>
+    <div class="fertig" id="abw-fertig">Danke, angekommen.</div>
     <button class="knopf" id="abw-nochmal" hidden>Noch einmal schicken</button>
+    <h2 id="abw-gruppe-h">So ordnet die Gruppe zu</h2>
+    <p class="lead" id="abw-gruppe-n"></p>
+    <div class="gruppe" id="abw-gruppe"></div>
     <h2>Deine Zuordnung</h2>
     <p class="lead">Tippe eine Karte an, um sie zu ändern.</p>
     <div class="liste" id="abw-liste"></div>
   </div>
+</section>
+
+<!-- Ergebnis-Seite für den Laptop -->
+<section id="erg" hidden>
+  <div class="erg-kopf"><span class="erg-n" id="erg-n">Noch keine Antworten</span><button class="knopf zwei klein" id="erg-neu">↺ Neue Runde: ab jetzt zählen</button></div>
+  <div class="spalten" id="erg-spalten"></div>
 </section>
 
 <!-- Fallkarten -->
@@ -124,37 +148,17 @@ textarea:focus{outline:none;border-color:var(--blau)}
   <div id="fall-blatt" hidden></div>
 </section>
 
-<!-- Daran merkt man es -->
-<section id="dm" hidden>
-  <div id="dm-wahl">
-    <p class="lead" style="margin-bottom:12px">Welches Kernthema hat euer Trio?</p>
-    <div class="kts" id="dm-kts"></div>
-  </div>
-  <div id="dm-form" hidden>
-    <button class="leise" id="dm-zurueck">← anderes Kernthema</button>
-    <h2 id="dm-kt"></h2>
-    <label for="dm-g">Grüne Karte: Daran merkt man es …</label>
-    <textarea class="g" id="dm-g" maxlength="140" placeholder="So konkret, dass man es sehen könnte"></textarea>
-    <p class="rest" id="dm-g-rest"></p>
-    <label for="dm-o">Orange Karte: Daran merkt man es, wenn nicht …</label>
-    <textarea class="o" id="dm-o" maxlength="140" placeholder="Was man sieht, wenn wir nicht danach arbeiten"></textarea>
-    <p class="rest" id="dm-o-rest"></p>
-    <button class="knopf" id="dm-senden" style="margin-top:14px">Abschicken</button>
-    <div class="gesendet" id="dm-gesendet"></div>
-  </div>
-</section>
-
 <p class="status" id="status"></p>
-<p class="klein">Übertragen werden nur deine Antworten und eine Zufallskennung, keine Namen. Bitte schreib auch in deine Karten keine Namen. Die Verbindung läuft über den Dienst ntfy.sh, die Daten verfallen nach wenigen Stunden.</p>
+<p class="klein" id="klein">Übertragen werden nur deine Antworten und eine Zufallskennung, keine Namen. Die Verbindung läuft über den Dienst ntfy.sh, die Daten verfallen nach wenigen Stunden.</p>
 
 <script>
 (function(){
-  var FAELLE = [{"k": "Datenblätter kommen zu spät", "s": "Eine Einrichtungsleitung reicht die Datenblätter wiederholt zu spät ein.", "kt": "3 · Selbstorganisation, Werkzeuge und KI", "g": "Die Schule liefert die Daten erst spät, sie will keine halben Blätter schicken."}, {"k": "Fehlt unentschuldigt im Standortteam", "s": "Eine Kraft fehlt unentschuldigt im Standortteam.", "kt": "2 · Treffen leiten", "g": "Das Treffen liegt in der Abholzeit, niemand sonst kann die Gruppe übernehmen."}, {"k": "Material liegt an der Schule herum", "s": "Material liegt an der Schule herum, die Schulleitung hat sich beschwert.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Der zugesagte Schrank ist seit Wochen nicht geliefert."}, {"k": "Kindernamen in einer KI", "s": "Eine Einrichtungsleitung hat Kindernamen in eine KI eingegeben, um einen Elternbrief schreiben zu lassen.", "kt": "3 und 5", "g": "Der Brief musste am selben Tag raus, die KI-Regeln kannte sie nicht."}, {"k": "Ferienplanung über Signal", "s": "Die Ferienplanung läuft über eine Signal-Gruppe, auch mit Hinweisen zu einzelnen Kindern.", "kt": "3 und 5", "g": "Am Handy ist Outlook nicht eingerichtet, über Signal erreicht sie alle sofort."}, {"k": "Lautes Reden über ein Kind am Imbiss", "s": "Mitarbeitende erzählen in der Mittagspause am Imbiss laut von einem Kind.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Der Vorfall hat sie belastet, sie wollte darüber reden."}, {"k": "Kommt zu spät ins Teamtreffen", "s": "Ein Teammitglied kommt wiederholt zu spät ins Teamtreffen.", "kt": "2 · Treffen leiten", "g": "Der Bus fährt nur alle 20 Minuten, der Dienst an der Schule endet knapp vorher."}, {"k": "Antwortet tagelang nicht auf Mails", "s": "Eine Einrichtungsleitung antwortet tagelang nicht auf Mails.", "kt": "1 · Erreichbarkeit, Kommunikation und Information", "g": "Sie ist an drei Schulen unterwegs und liest Mails nur abends."}, {"k": "Förderkräfte rauchen vor den Kindern", "s": "Die Schulleitung beschwert sich, dass Förderkräfte vor den Kindern rauchen.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Die Raucherecke der Schule liegt am Pausenhof, einen anderen Platz hat ihnen niemand genannt."}];
+  var FAELLE = [{"k": "Datenblätter kommen zu spät", "s": "Eine Einrichtungsleitung reicht die Datenblätter wiederholt zu spät ein.", "kt": "3 · Selbstorganisation, Werkzeuge und KI", "g": "Die Schule liefert die Daten erst spät, sie will keine halben Blätter schicken."}, {"k": "Fehlt unentschuldigt im Standortteam", "s": "Eine Kraft fehlt unentschuldigt im Standortteam.", "kt": "2 · Treffen leiten", "g": "Das Treffen liegt in der Abholzeit, niemand sonst kann die Gruppe übernehmen."}, {"k": "Material liegt an der Schule herum", "s": "Material liegt an der Schule herum, die Schulleitung hat sich beschwert.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Der zugesagte Schrank ist seit Wochen nicht geliefert."}, {"k": "Kindernamen in einer KI", "s": "Eine Einrichtungsleitung hat Kindernamen in eine KI eingegeben, um einen Elternbrief schreiben zu lassen.", "kt": "3 und 5", "g": "Der Brief musste am selben Tag raus, die KI-Regeln kannte sie nicht."}, {"k": "Ferienplanung über Signal", "s": "Die Ferienplanung läuft über eine Signal-Gruppe, auch mit Hinweisen zu einzelnen Kindern.", "kt": "3 und 5", "g": "Am Handy ist Outlook nicht eingerichtet, über Signal erreicht sie alle sofort."}, {"k": "Lautes Reden über ein Kind am Imbiss", "s": "Mitarbeitende erzählen in der Mittagspause am Imbiss laut von einem Kind.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Der Vorfall hat sie belastet, sie wollte darüber reden."}, {"k": "Kommt zu spät ins Teamtreffen", "s": "Ein Teammitglied kommt wiederholt zu spät ins Teamtreffen.", "kt": "2 · Treffen leiten", "g": "Der Bus fährt nur alle 20 Minuten, der Dienst an der Schule endet knapp vorher."}, {"k": "Antwortet tagelang nicht auf Mails", "s": "Eine Einrichtungsleitung antwortet tagelang nicht auf Mails.", "kt": "1 · Erreichbarkeit, Kommunikation und Information", "g": "Sie ist an drei Schulen unterwegs und liest Mails nur abends."}, {"k": "Förderkräfte rauchen vor den Kindern", "s": "Die Schulleitung beschwert sich, dass Förderkräfte vor den Kindern rauchen.", "kt": "5 · Auftreten, Datenschutz und Vertraulichkeit", "g": "Die Raucherecke der Schule liegt am Pausenhof, einen anderen Platz hat ihnen niemand genannt."}], SP = [{"c": "r", "k": "Regel", "t": "Gegen eine Regel", "d": "Gesetz, Aufsichtspflicht, Datenschutz, unsere Standards"}, {"c": "n", "k": "Übliches", "t": "Gegen das Übliche", "d": "„So macht man das bei uns“, meist ungeschrieben"}, {"c": "p", "k": "Kodex", "t": "Gegen unseren Kodex", "d": "einen Grundsatz, den wir heute verabschiedet haben"}], ITEMS = [{"i": 0, "x": "Die Datenblätter kommen am 14. statt am 5."}, {"i": 1, "x": "Kindernamen stehen in einer KI-Anfrage."}, {"i": 2, "x": "Das Teamtreffen beginnt ohne Agenda."}, {"i": 3, "x": "Sie duzt die Schulleitung."}, {"i": 4, "x": "Die Mail der Schule bleibt drei Tage liegen."}, {"i": 5, "x": "Er ist am Mittwochvormittag nicht im Büro."}, {"i": 6, "x": "Sie isst nie mit dem Team zu Mittag."}, {"i": 7, "x": "Er schreibt Mails um 22 Uhr."}, {"i": 8, "x": "Ein Vorkommnis geht per Mail an alle."}, {"i": 9, "x": "Sie kommt in Jogginghose zum Termin an der Schule."}];
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function lese(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function schreibe(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
-  function lj(k, d){ try { return JSON.parse(lese(k) || '') || d; } catch(e){ return d; } }
+  function lj(k, d){ try { var v = JSON.parse(lese(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } }
   function status(t, f){ var s = $('status'); s.textContent = t || ''; s.className = 'status' + (f ? ' fehler' : ''); }
 
   var P = new URLSearchParams(location.search);
@@ -164,60 +168,70 @@ textarea:focus{outline:none;border-color:var(--blau)}
     $('codeok').onclick = function(){ var c = $('codein').value.toUpperCase().replace(/[^A-Z0-9]/g,''); if (c.length >= 4) { P.set('r', c); location.search = P.toString(); } };
     return;
   }
+  var modus = P.get('m');
+  if (['abw','fall','erg'].indexOf(modus) < 0) {
+    $('wahl').hidden = false;
+    $('wahl').onclick = function(e){ var b = e.target.closest('[data-m]'); if (!b) return; P.set('m', b.getAttribute('data-m')); location.search = P.toString(); };
+    return;
+  }
+  if (modus === 'erg') document.body.className = 'erg';
+
   var BASIS = 'https://ntfy.sh', nb = P.get('ntfy');
   if (nb && /^(https:\/\/|http:\/\/localhost[:\/]|http:\/\/127\.0\.0\.1[:\/])/.test(nb)) BASIS = nb.replace(/\/+$/, '');
   var THEMA = BASIS + '/tp-m2-' + raum.toLowerCase();
   var id = lese('m2-id-' + raum);
   if (!id) { id = Math.random().toString(36).slice(2,10); schreibe('m2-id-' + raum, id); }
+  var RID = 'std';
 
   function post(m){
-    m.v = 1; m.id = id; m.t = Date.now();
+    m.v = 1; m.id = id; m.t = Date.now(); m.rid = m.rid || RID;
     var body = JSON.stringify(m);
     if (new TextEncoder().encode(body).length > 3900) return Promise.reject(new Error('zu lang'));
     return fetch(THEMA, {method:'POST', body: body}).then(function(r){ if (!r.ok) throw new Error(r.status); });
   }
 
-  var runde = null, gezeigt = '';
-  $('warten').hidden = false;
-  $('warten').textContent = 'Verbinde …';
-
-  function zeige(){
-    if (!runde) { $('warten').hidden = false; $('warten').textContent = 'Gleich geht es los. Die Runde startet vorne.'; return; }
-    var sig = runde.art + ':' + runde.rid;
-    $('warten').hidden = true;
-    ['abw','fall','dm'].forEach(function(a){ $(a).hidden = a !== runde.art; });
-    if (sig !== gezeigt) { gezeigt = sig; status(''); window.scrollTo(0,0); }
-    if (runde.art === 'abw') abwZeige();
-    else if (runde.art === 'fall') fallZeige();
-    else if (runde.art === 'dm') dmZeige();
+  /* ---------- Stand aus den Nachrichten ---------- */
+  var RESET = {abw: 0, fall: 0}, A = {}, F = {}, verbunden = false;
+  function antworten(){ var o = {}; Object.keys(A).forEach(function(p){ if (A[p].t > RESET.abw) o[p] = A[p]; }); return o; }
+  function zaehle(){
+    var a = antworten(), z = {};
+    ITEMS.forEach(function(it){ z[it.i] = {r:0, n:0, p:0}; });
+    Object.keys(a).forEach(function(p){ var x = a[p].ans || {}; Object.keys(x).forEach(function(i){ if (z[i] && z[i][x[i]] !== undefined) z[i][x[i]]++; }); });
+    var zeilen = ITEMS.map(function(it){ var c = z[it.i], tot = c.r + c.n + c.p, best = ['r','n','p'].reduce(function(m,k){ return c[k] > c[m] ? k : m; }, 'r');
+      return {it: it, c: c, tot: tot, best: best, uneins: tot >= 2 && c[best] / tot < 0.6}; }).filter(function(x){ return x.tot > 0; });
+    zeilen.sort(function(x, y){ return (y.uneins - x.uneins) || (y.tot - x.tot); });
+    return {n: Object.keys(a).length, zeilen: zeilen};
+  }
+  function zeileHtml(x){
+    var w = function(k){ return Math.round(100 * x.c[k] / x.tot); };
+    return '<div class="gz' + (x.uneins ? ' uneins' : '') + '">' + esc(x.it.x) +
+      '<div class="hb"><b class="r" style="width:' + w('r') + '%"></b><b class="n" style="width:' + w('n') + '%"></b><b class="p" style="width:' + w('p') + '%"></b></div>' +
+      '<small>Regel ' + x.c.r + ' · Übliches ' + x.c.n + ' · Kodex ' + x.c.p + (x.uneins ? ' · uneins' : '') + '</small></div>';
   }
 
   /* ---------- Eine Abweichung, aber wovon? ---------- */
-  var SP = [{"c": "r", "k": "Regel", "t": "Gegen eine Regel", "d": "Gesetz, Aufsichtspflicht, Datenschutz, unsere Standards"}, {"c": "n", "k": "Übliches", "t": "Gegen das Übliche", "d": "„So macht man das bei uns“, meist ungeschrieben"}, {"c": "p", "k": "Kodex", "t": "Gegen unseren Kodex", "d": "einen Grundsatz, den wir heute verabschiedet haben"}];
-  function abwStand(){
-    var k = 'm2-abw-' + raum + '-' + runde.rid, s = lj(k, null);
-    if (!s || !s.ord) {
-      var ord = runde.items.map(function(it){ return it.i; });
-      for (var j = ord.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), x = ord[j]; ord[j] = ord[r]; ord[r] = x; }
-      s = {ord: ord, ans: {}, pos: 0, sent: false};
-      schreibe(k, JSON.stringify(s));
-    }
-    s.ord = s.ord.filter(function(i){ return runde.items.some(function(it){ return it.i === i; }); });
-    return s;
+  function abwNeu(){
+    var ord = ITEMS.map(function(it){ return it.i; });
+    for (var j = ord.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), x = ord[j]; ord[j] = ord[r]; ord[r] = x; }
+    return {ord: ord, ans: {}, pos: 0, sent: false, created: Date.now()};
   }
-  function abwMerken(s){ schreibe('m2-abw-' + raum + '-' + runde.rid, JSON.stringify(s)); }
-  function text(i){ var it = runde.items.filter(function(x){ return x.i === i; })[0]; return it ? it.x : ''; }
-  var aendern = null;
+  var S = null, aendern = null;
+  function abwStand(){
+    if (!S) S = lj('m2-abw-' + raum, null) || abwNeu();
+    if (RESET.abw > (S.created || 0)) { S = abwNeu(); aendern = null; abwMerken(); }
+    return S;
+  }
+  function abwMerken(){ schreibe('m2-abw-' + raum, JSON.stringify(S)); }
+  function text(i){ for (var k = 0; k < ITEMS.length; k++) if (ITEMS[k].i === i) return ITEMS[k].x; return ''; }
+  function fertig(){ return Object.keys(abwStand().ans).length >= ITEMS.length && aendern === null; }
   function abwZeige(){
     $('kicker').textContent = 'Eine Abweichung, aber wovon?';
     $('titel').textContent = 'Wovon weicht das ab?';
-    $('lead').textContent = 'Ordne jede Karte einer Spalte zu, so wie du es spontan siehst.';
-    var s = abwStand(), n = s.ord.length;
-    var fertig = Object.keys(s.ans).length >= n && aendern === null;
-    $('abw-frage').hidden = fertig; $('abw-ende').hidden = !fertig;
-    if (!fertig) {
-      var pos = aendern !== null ? s.ord.indexOf(aendern) : Math.min(s.pos, n - 1);
-      var i = s.ord[pos];
+    $('lead').textContent = fertig() ? '' : 'Ordne jede Karte einer Spalte zu, so wie du es spontan siehst.';
+    var s = abwStand(), n = s.ord.length, f = fertig();
+    $('abw').hidden = false; $('abw-frage').hidden = f; $('abw-ende').hidden = !f;
+    if (!f) {
+      var pos = aendern !== null ? s.ord.indexOf(aendern) : Math.min(s.pos, n - 1), i = s.ord[pos];
       $('abw-nr').textContent = 'Karte ' + (pos + 1) + ' von ' + n;
       $('abw-balken').style.width = (100 * Object.keys(s.ans).length / n) + '%';
       $('abw-text').textContent = text(i);
@@ -226,35 +240,60 @@ textarea:focus{outline:none;border-color:var(--blau)}
       $('abw-wahl').onclick = function(e){
         var b = e.target.closest('button'); if (!b) return;
         s.ans[i] = b.getAttribute('data-c');
-        if (aendern !== null) { aendern = null; s.sent = false; }
-        else s.pos = Math.min(pos + 1, n);
-        abwMerken(s);
-        if (Object.keys(s.ans).length >= n && aendern === null) abwSenden(s);
-        abwZeige();
+        if (aendern !== null) { aendern = null; s.sent = false; } else s.pos = Math.min(pos + 1, n);
+        abwMerken();
+        if (fertig()) abwSenden();
+        abwZeige(); window.scrollTo(0, 0);
       };
-      $('abw-zurueck').onclick = function(){ s.pos = Math.max(0, pos - 1); abwMerken(s); abwZeige(); };
+      $('abw-zurueck').onclick = function(){ s.pos = Math.max(0, pos - 1); abwMerken(); abwZeige(); };
     } else {
       $('abw-liste').innerHTML = s.ord.map(function(i){ var c = s.ans[i], sp = SP.filter(function(x){ return x.c === c; })[0]; return '<button class="zeile" data-i="' + i + '"><em class="' + c + '">' + esc(sp ? sp.k : '?') + '</em><span>' + esc(text(i)) + '</span></button>'; }).join('');
       $('abw-liste').onclick = function(e){ var z = e.target.closest('[data-i]'); if (!z) return; aendern = +z.getAttribute('data-i'); abwZeige(); window.scrollTo(0,0); };
       $('abw-nochmal').hidden = !!s.sent;
-      $('abw-fertig').textContent = s.sent ? 'Danke, angekommen. Schau nach vorn: Wo seid ihr euch einig, wo nicht?' : 'Noch nicht angekommen.';
+      $('abw-nochmal').onclick = abwSenden;
+      $('abw-fertig').textContent = s.sent ? 'Danke, angekommen. Schau nach vorn: Wo seid ihr euch einig, wo nicht?' : 'Noch nicht angekommen. Tippe auf „Noch einmal schicken“.';
       $('abw-fertig').style.background = s.sent ? '' : '#FDE4DE';
-      $('abw-nochmal').onclick = function(){ abwSenden(s); };
+      gruppeZeige();
     }
   }
-  function abwSenden(s){
+  function gruppeZeige(){
+    var z = zaehle();
+    $('abw-gruppe-n').textContent = !verbunden ? 'Verbinde …' : z.n === 1 ? 'Bisher eine Antwort. Orange heißt: Hier seid ihr uneins.' : 'Bisher ' + z.n + ' Antworten. Orange heißt: Hier seid ihr uneins.';
+    $('abw-gruppe').innerHTML = z.zeilen.map(zeileHtml).join('');
+  }
+  function abwSenden(){
+    var s = abwStand();
     status('Wird übertragen …');
-    post({typ:'a', rid: runde.rid, ans: s.ans}).then(function(){ s.sent = true; abwMerken(s); status(''); abwZeige(); })
-      .catch(function(){ s.sent = false; abwMerken(s); status('Das hat nicht geklappt. Prüf die Verbindung und tippe auf „Noch einmal schicken“.', true); abwZeige(); });
+    post({typ:'a', ans: s.ans}).then(function(){ s.sent = true; abwMerken(); status(''); abwZeige(); })
+      .catch(function(){ s.sent = false; abwMerken(); status('Das hat nicht geklappt. Prüf die Verbindung und tippe auf „Noch einmal schicken“.', true); abwZeige(); });
+  }
+
+  /* ---------- Ergebnis-Seite für den Laptop ---------- */
+  var neuScharf = 0;
+  function ergZeige(){
+    $('kicker').textContent = 'Eine Abweichung, aber wovon? · Ergebnis';
+    $('titel').textContent = 'So ordnet die Gruppe zu';
+    $('lead').textContent = 'Jede Karte liegt in der Spalte, die die meisten gewählt haben. Orange heißt uneins.';
+    $('erg').hidden = false; $('klein').hidden = true;
+    var z = zaehle();
+    $('erg-n').textContent = !verbunden ? 'Verbinde …' : z.n === 0 ? 'Noch keine Antworten' : z.n === 1 ? '1 Handy fertig' : z.n + ' Handys fertig';
+    $('erg-spalten').innerHTML = SP.map(function(c){ return '<div class="spalte ' + c.c + '"><h2>' + esc(c.t) + '</h2>' + z.zeilen.filter(function(x){ return x.best === c.c; }).map(zeileHtml).join('') + '</div>'; }).join('');
+    $('erg-neu').onclick = function(){
+      if (Date.now() - neuScharf > 4000) { neuScharf = Date.now(); this.textContent = 'Wirklich neu? Noch einmal tippen'; var b = this; setTimeout(function(){ b.textContent = '↺ Neue Runde: ab jetzt zählen'; }, 4000); return; }
+      neuScharf = 0; this.textContent = '↺ Neue Runde: ab jetzt zählen';
+      post({typ:'reset', art:'abw'}).then(function(){ status('Neue Runde. Bisherige Antworten zählen nicht mehr.'); }).catch(function(){ status('Das hat nicht geklappt.', true); });
+    };
   }
 
   /* ---------- Fallkarten ---------- */
   var offen = null;
+  function meinFall(){ var m = lj('m2-fall-' + raum, null); if (m && RESET.fall > (m.t || 0)) { schreibe('m2-fall-' + raum, 'null'); return null; } return m; }
   function fallZeige(){
     $('kicker').textContent = 'Übung im Trio';
     $('titel').textContent = 'Fallkarten';
     $('lead').textContent = 'Wähl einen Fall für dein Gespräch. Das Gegenüber liest hier den guten Grund.';
-    var mein = lj('m2-fall-' + raum + '-' + runde.rid, null);
+    $('fall').hidden = false;
+    var mf = meinFall(), mein = mf ? mf.i : null;
     $('fall-dein').hidden = mein === null;
     if (mein !== null) $('fall-dein').innerHTML = 'Dein Fall<b>' + esc(mein < 0 ? 'Ein eigener Fall' : FAELLE[mein].k) + '</b>';
     if (offen === null) {
@@ -279,67 +318,44 @@ textarea:focus{outline:none;border-color:var(--blau)}
     $('fall-blatt').innerHTML = h;
     $('fb-zurueck').onclick = function(){ offen = null; fallZeige(); };
     $('fb-mein').onclick = function(){
-      var i = offen; status('Wird übertragen …');
-      post({typ:'f', rid: runde.rid, i: i}).then(function(){ schreibe('m2-fall-' + raum + '-' + runde.rid, JSON.stringify(i)); status('Angekommen.'); fallZeige(); })
-        .catch(function(){ schreibe('m2-fall-' + raum + '-' + runde.rid, JSON.stringify(i)); status('Vorne kam es nicht an, dein Fall steht trotzdem hier.', true); fallZeige(); });
+      var i = offen; schreibe('m2-fall-' + raum, JSON.stringify({i: i, t: Date.now()})); fallZeige();
+      post({typ:'f', i: i}).then(function(){ status(''); }).catch(function(){ status('Vorne kam die Wahl nicht an, dein Fall steht trotzdem hier.', true); });
     };
     if ($('fb-gg')) $('fb-gg').onclick = function(){ $('fb-grund').hidden = false; this.hidden = true; };
   }
 
-  /* ---------- Daran merkt man es ---------- */
-  var dmK = null;
-  function dmZeige(){
-    $('kicker').textContent = 'Unser Kodex wird lebendig';
-    $('titel').textContent = 'Daran merkt man es';
-    $('lead').textContent = 'Eure Karten kommen direkt auf die Galerie vorne.';
-    var ks = runde.ks || [];
-    $('dm-wahl').hidden = dmK !== null; $('dm-form').hidden = dmK === null;
-    if (dmK === null) {
-      $('dm-kts').innerHTML = ks.map(function(k){ return '<button data-k="' + k.nr + '"><span style="color:var(--blau)">' + k.nr + '</span> · ' + esc(k.titel) + '</button>'; }).join('');
-      $('dm-kts').onclick = function(e){ var b = e.target.closest('[data-k]'); if (!b) return; dmK = +b.getAttribute('data-k'); dmZeige(); window.scrollTo(0,0); };
-      return;
-    }
-    var k = ks.filter(function(x){ return x.nr === dmK; })[0];
-    $('dm-kt').textContent = dmK + ' · ' + (k ? k.titel : '');
-    var schon = lj('m2-dm-' + raum + '-' + runde.rid, []).filter(function(c){ return c.k === dmK; });
-    $('dm-gesendet').innerHTML = schon.map(function(c){ return (c.g ? '<span>' + esc(c.g) + '</span>' : '') + (c.o ? '<span class="o">' + esc(c.o) + '</span>' : ''); }).join('');
-    $('dm-zurueck').onclick = function(){ dmK = null; dmZeige(); };
-    function rest(){ $('dm-g-rest').textContent = $('dm-g').value.length ? (140 - $('dm-g').value.length) + ' Zeichen frei' : ''; $('dm-o-rest').textContent = $('dm-o').value.length ? (140 - $('dm-o').value.length) + ' Zeichen frei' : ''; }
-    $('dm-g').oninput = rest; $('dm-o').oninput = rest; rest();
-    $('dm-senden').onclick = function(){
-      var g = $('dm-g').value.trim().slice(0,140), o = $('dm-o').value.trim().slice(0,140);
-      if (!g && !o) { status('Schreib mindestens eine Karte.', true); return; }
-      var cid = id + '-' + Date.now().toString(36);
-      $('dm-senden').disabled = true; status('Wird übertragen …');
-      post({typ:'c', rid: runde.rid, cid: cid, k: dmK, g: g, o: o}).then(function(){
-        var a = lj('m2-dm-' + raum + '-' + runde.rid, []); a.push({k: dmK, g: g, o: o}); schreibe('m2-dm-' + raum + '-' + runde.rid, JSON.stringify(a));
-        $('dm-g').value = ''; $('dm-o').value = ''; $('dm-senden').disabled = false; status('Angekommen. Noch eine Karte? Einfach weiterschreiben.'); dmZeige();
-      }).catch(function(e){ $('dm-senden').disabled = false; status(e && e.message === 'zu lang' ? 'Das ist zu lang. Bitte kürzen.' : 'Das hat nicht geklappt. Prüf die Verbindung und tippe noch einmal.', true); });
-    };
+  /* ---------- Anzeige und Verbindung ---------- */
+  function zeige(voll){
+    if (modus === 'abw') { if (voll || fertig()) abwZeige(); }
+    else if (modus === 'erg') ergZeige();
+    else if (modus === 'fall') { if (voll) fallZeige(); }
   }
-
-  /* ---------- Verbindung ---------- */
-  var gesehen = {};
+  var gesehen = {}, geplant = false, resetVorher = 0;
   function nimm(o){
     if (!o || o.event !== 'message' || gesehen[o.id]) return;
     gesehen[o.id] = 1;
     var m; try { m = JSON.parse(o.message); } catch(e){ return; }
-    if (!m || m.v !== 1 || m.typ !== 'runde') return;
-    if (!runde || m.t >= runde.t) { if (!runde || runde.rid !== m.rid) { offen = null; dmK = null; aendern = null; } runde = m; plane(); }
+    if (!m || m.v !== 1) return;
+    if (m.typ === 'reset' && RESET[m.art] !== undefined) { if (m.t > RESET[m.art]) RESET[m.art] = m.t; }
+    else if (m.typ === 'a' && m.rid === RID && m.id) { if (!A[m.id] || A[m.id].t <= m.t) A[m.id] = {ans: m.ans, t: m.t}; }
+    else if (m.typ === 'f' && m.rid === RID && m.id) { if (!F[m.id] || F[m.id].t <= m.t) F[m.id] = {i: m.i, t: m.t}; }
+    else return;
+    if (geplant) return; geplant = true;
+    setTimeout(function(){ geplant = false; var r = RESET.abw + RESET.fall; zeige(r !== resetVorher); resetVorher = r; }, 120);
   }
-  var geplant = false;
-  function plane(){ if (geplant) return; geplant = true; setTimeout(function(){ geplant = false; zeige(); }, 60); }
-  var es = null, bereit = false;
+  var es = null;
   function verbinde(){
     try { es = new EventSource(THEMA + '/sse?since=all'); } catch(e){ es = null; }
-    if (!es) { $('warten').textContent = 'Keine Verbindung. Bitte die Seite neu laden.'; return; }
-    es.onopen = function(){ bereit = true; setTimeout(function(){ if (!runde) zeige(); }, 900); };
+    if (!es) { status('Keine Verbindung. Bitte die Seite neu laden.', true); return; }
+    es.onopen = function(){ verbunden = true; zeige(modus !== 'fall'); };
     es.onmessage = function(ev){ try { nimm(JSON.parse(ev.data)); } catch(e){} };
-    es.onerror = function(){ if (!runde) $('warten').textContent = 'Verbinde … Wenn das länger dauert, die Seite neu laden.'; };
+    es.onerror = function(){ if (es && es.readyState === 2) { verbunden = false; zeige(modus === 'erg'); } };
   }
+  zeige(true);
   verbinde();
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && es && es.readyState === 2) { es.close(); verbinde(); } });
 })();
+
 </script>
 </body>
 </html>
