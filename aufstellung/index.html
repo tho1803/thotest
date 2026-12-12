@@ -30,6 +30,12 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
 .klein{font-size:13px;color:var(--soft);margin-top:18px;border-top:1px solid var(--linie);padding-top:12px}
 .code{display:none}
 .code.an{display:block}
+#tierwahl{display:none;margin-bottom:12px}
+.tiere{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+.tierbtn{background:var(--karte);border:1.5px solid var(--linie);border-radius:10px;padding:6px 0 4px;font-weight:400;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink)}
+.tierbtn span{font-size:28px;line-height:1.1}.tierbtn small{font-size:10.5px;color:var(--soft)}
+.tierbtn.sel{border-color:var(--glut);background:#FFF1E8;box-shadow:0 0 0 2px var(--glut) inset}
+#staerke{display:none;margin-top:10px;background:var(--glut);color:#fff;width:100%;font-size:18px}
 </style>
 </head>
 <body>
@@ -43,6 +49,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
 
 <div id="haupt" style="display:none">
   <p class="hinweis" id="hinweis">Tippe ins Feld oder zieh deinen Punkt an deinen Platz.</p>
+  <div id="tierwahl"><label>Dein Tier als Berater:in</label><div class="tiere" id="tiere"></div></div>
   <div class="feldbox">
     <svg id="feld" viewBox="0 0 100 100" role="application" aria-label="Aufstellungsfeld">
       <rect x="1" y="1" width="98" height="98" rx="4" fill="var(--feld)"/>
@@ -57,6 +64,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
       <text class="ach" x="13" y="12" id="y1">neugierig</text>
       <text class="ach" x="13" y="87" id="y0">skeptisch</text>
       </g>
+      <g id="mitte" style="display:none"></g>
       <g id="ich" transform="translate(50,50)" style="display:none;cursor:grab">
         <circle r="6.2" fill="var(--glut)" stroke="#fff" stroke-width="1"/>
         <text id="ichk" y="1.6" text-anchor="middle" font-size="4.4" font-weight="700" fill="#fff"></text>
@@ -66,8 +74,9 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
   <div class="reihe"><label for="kurz">Kürzel (freiwillig)</label><input id="kurz" maxlength="3" autocomplete="off"></div>
   <button class="haupt" id="senden" disabled>Hier stehe ich</button>
   <div class="status" id="status" aria-live="polite"></div>
+  <button class="haupt" id="staerke">Schritt in Stärke</button>
   <button class="leise" id="weg" style="display:none">Meinen Punkt zurückziehen</button>
-  <p class="klein">Übertragen werden nur dein Punkt, eine Zufallskennung und, wenn du willst, ein Kürzel. Keine Namen. Die Verbindung läuft über den Dienst ntfy.sh und verfällt nach wenigen Stunden.</p>
+  <p class="klein">Übertragen werden nur dein Punkt, eine Zufallskennung und, wenn du willst, ein Kürzel oder dein Tier. Keine Namen. Die Verbindung läuft über den Dienst ntfy.sh und verfällt nach wenigen Stunden.</p>
 </div>
 
 <script>
@@ -76,8 +85,13 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
     vor:  {kicker:'Strukturaufstellung · Ankommen', frage:'Wo stehst du mit Aufstellungen?', x:['keine Erfahrung','viel Erfahrung'], y:['skeptisch','neugierig']},
     nach: {kicker:'Strukturaufstellung · Zum Schluss', frage:'Und jetzt, nach diesem Abend?', x:['keine Erfahrung','viel Erfahrung'], y:['skeptisch','neugierig']},
     tetra: {kicker:'Strukturaufstellung · Tetralemma', frage:'Wie vertraut ist dir das Tetralemma?', x:['',''], y:['',''],
-            felder:[['unbekannt'],['bekannt'],['als Teilnehmerin','erlebt'],['selbst','durchgeführt']]}
+            felder:[['unbekannt'],['bekannt'],['als Teilnehmerin','erlebt'],['selbst','durchgeführt']]},
+    tiere: {kicker:'Strukturaufstellung · Team in Tieren', frage:'Wo steht dein Tier?', x:['',''], y:['',''],
+            mitte:['Fokus','Aufstellen in der Praxis'], tiere:true, staerke:true}
   };
+  var TIERE = [['🐻','Bär'],['🦊','Fuchs'],['🦉','Eule'],['🐢','Schildkröte'],['🦁','Löwe'],['🐘','Elefant'],
+               ['🐝','Biene'],['🐬','Delfin'],['🦔','Igel'],['🐺','Wolf'],['🦅','Adler'],['🐎','Pferd'],
+               ['🐈','Katze'],['🐕','Hund'],['🦫','Biber'],['🐜','Ameise'],['🦒','Giraffe'],['🦦','Otter']];
   var P = new URLSearchParams(location.search);
   var raum = (P.get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g,'');
   var runde = parseInt(P.get('runde') || '1', 10) || 1;
@@ -111,6 +125,19 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
     document.getElementById('hinweis').textContent = 'Tippe in das Feld, das passt, oder zieh deinen Punkt dorthin.';
   }
 
+  if (q.mitte) { // Fokus in der Mitte, Ringe für Nähe und Abstand
+    document.getElementById('achsen').style.display = 'none';
+    var NS2 = 'http://www.w3.org/2000/svg', mg = document.getElementById('mitte');
+    mg.style.display = '';
+    [36, 24, 12].forEach(function(r){ var c = document.createElementNS(NS2, 'circle'); c.setAttribute('cx', 51.5); c.setAttribute('cy', 48.5);
+      c.setAttribute('r', r); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '.8'); mg.appendChild(c); });
+    var f = document.createElementNS(NS2, 'circle'); f.setAttribute('cx', 51.5); f.setAttribute('cy', 48.5); f.setAttribute('r', 6.5);
+    f.setAttribute('fill', '#fff'); f.setAttribute('stroke', '#E0673F'); f.setAttribute('stroke-width', '.8'); f.setAttribute('stroke-dasharray', '2 1.5'); mg.appendChild(f);
+    q.mitte.forEach(function(z, k){ var e = document.createElementNS(NS2, 'text'); e.setAttribute('class', 'ach'); e.setAttribute('text-anchor', 'middle');
+      e.setAttribute('x', 51.5); e.setAttribute('y', k ? 61 : 50); e.style.fill = '#217A7E'; e.textContent = z; mg.appendChild(e); });
+    document.getElementById('hinweis').textContent = 'Wähl dein Tier und zieh es an deinen Platz: Wo stehst du zum Fokus und zu den anderen?';
+  }
+
   if (!raum) {
     document.getElementById('codebox').classList.add('an');
     document.getElementById('codeok').onclick = function(){
@@ -127,6 +154,8 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
   if (!id) { id = Math.random().toString(36).slice(2,8); schreibe('sa-id-' + raum, id); }
   var kurz = document.getElementById('kurz');
   kurz.value = lese('sa-k-' + raum) || '';
+  var tier = q.tiere ? (lese('sa-a-' + raum) || '') : '';
+  if (q.staerke) runde = parseInt(lese('sa-r-' + raum) || runde, 10) || runde;
 
   var svg = document.getElementById('feld'), ich = document.getElementById('ich'), ichk = document.getElementById('ichk');
   var btn = document.getElementById('senden'), st = document.getElementById('status'), weg = document.getElementById('weg');
@@ -140,12 +169,13 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
   }
   function setze(p){
     pos = p; ich.style.display = ''; ich.setAttribute('transform','translate(' + p.x + ',' + p.y + ')');
-    btn.disabled = false;
+    btn.disabled = q.tiere && !tier;
   }
   function wert(){ return {x: +((pos.x - 10) / 83).toFixed(3), y: +((90 - pos.y) / 83).toFixed(3)}; }
   function sende(extra){
     var w = pos ? wert() : {x:0,y:0};
-    var m = {v:1, id:id, runde:runde, x:w.x, y:w.y, k:(kurz.value||'').toUpperCase().slice(0,3), t:Date.now()};
+    var m = {v:1, id:id, runde:runde, x:w.x, y:w.y, k:q.tiere ? '' : (kurz.value||'').toUpperCase().slice(0,3), t:Date.now()};
+    if (tier) m.a = tier;
     for (var k in extra) m[k] = extra[k];
     zuletzt = Date.now();
     return fetch(topic, {method:'POST', body: JSON.stringify(m)}).then(function(r){
@@ -159,7 +189,9 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
     sende({}).then(function(){
       gesendet = true; btn.textContent = 'Position aktualisieren';
       weg.style.display = '';
-      st.textContent = 'Du stehst. Verschieben geht jederzeit, dein Punkt wandert mit.';
+      st.textContent = q.tiere ? (runde > 1 ? 'Dein Tier steht in seiner Stärke. Verschieben geht weiter.' : 'Dein Tier steht. Verschieben geht jederzeit, es wandert mit.')
+                               : 'Du stehst. Verschieben geht jederzeit, dein Punkt wandert mit.';
+      if (q.staerke && runde === 1) document.getElementById('staerke').style.display = 'block';
     }).catch(function(){
       st.className = 'status fehler'; st.textContent = 'Das hat nicht geklappt. Bitte noch einmal tippen.';
     });
@@ -181,11 +213,37 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
     ichk.textContent = kurz.value; schreibe('sa-k-' + raum, kurz.value); bald();
   });
   ichk.textContent = kurz.value;
+  if (q.tiere) {
+    document.getElementById('kurz').parentNode.style.display = 'none';
+    var tw = document.getElementById('tierwahl'), tg = document.getElementById('tiere'), kreis = ich.querySelector('circle');
+    tw.style.display = 'block';
+    kreis.setAttribute('r', '7.2'); kreis.setAttribute('fill', '#fff'); kreis.setAttribute('stroke', '#E0673F'); kreis.setAttribute('stroke-width', '1.2');
+    ichk.setAttribute('font-size', '8.4'); ichk.setAttribute('y', '3'); ichk.setAttribute('fill', '#000');
+    function zeigeTier(){ ichk.textContent = tier;
+      Array.prototype.forEach.call(tg.children, function(b){ b.classList.toggle('sel', b.getAttribute('data-a') === tier); }); }
+    TIERE.forEach(function(t){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tierbtn'; b.setAttribute('data-a', t[0]);
+      b.setAttribute('aria-label', t[1]); b.innerHTML = '<span>' + t[0] + '</span><small>' + t[1] + '</small>';
+      b.onclick = function(){ tier = t[0]; schreibe('sa-a-' + raum, tier); zeigeTier(); if (pos) btn.disabled = false; else svg.scrollIntoView({behavior:'smooth', block:'center'}); bald(); };
+      tg.appendChild(b);
+    });
+    zeigeTier();
+    btn.textContent = 'Hier steht mein Tier'; weg.textContent = 'Mein Tier zurückziehen';
+  }
+  if (q.staerke && runde > 1) document.getElementById('frage').textContent = 'Ein Schritt in die Stärke';
+  document.getElementById('staerke').addEventListener('click', function(){
+    if (!pos) return;
+    runde = 2; schreibe('sa-r-' + raum, '2'); this.style.display = 'none';
+    document.getElementById('frage').textContent = 'Ein Schritt in die Stärke';
+    st.className = 'status'; st.textContent = 'Zieh dein Tier dorthin, wo es stärker steht.';
+    sende({}).catch(function(){ st.className = 'status fehler'; st.textContent = 'Das hat nicht geklappt. Bitte noch einmal tippen.'; });
+  });
   btn.addEventListener('click', senden);
   weg.addEventListener('click', function(){
     sende({del:true}).then(function(){
       gesendet = false; pos = null; ich.style.display = 'none'; btn.disabled = true;
-      btn.textContent = 'Hier stehe ich'; weg.style.display = 'none';
+      btn.textContent = q.tiere ? 'Hier steht mein Tier' : 'Hier stehe ich'; weg.style.display = 'none';
+      document.getElementById('staerke').style.display = 'none';
       st.className = 'status'; st.textContent = 'Dein Punkt ist zurückgezogen.';
     }).catch(function(){ st.className = 'status fehler'; st.textContent = 'Das hat nicht geklappt.'; });
   });
