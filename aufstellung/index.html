@@ -99,7 +99,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
   <div class="status" id="status" aria-live="polite"></div>
   <button class="haupt" id="staerke">Schritt in Stärke</button>
   <button class="leise" id="weg" style="display:none">Meinen Punkt zurückziehen</button>
-  <p class="klein">Übertragen werden nur dein Punkt, eine Zufallskennung und, wenn du willst, ein Kürzel oder dein Tier. Keine Namen. Die Verbindung läuft über den Dienst ntfy.sh und verfällt nach wenigen Stunden.</p>
+  <p class="klein">Übertragen werden nur dein Punkt, eine Zufallskennung und, wenn du willst, ein Kürzel oder dein Tier. Keine Namen. Die Verbindung läuft über einen öffentlichen ntfy-Server (ntfy.envs.net) und verfällt nach wenigen Stunden.</p>
 </div>
 
 <script>
@@ -186,7 +186,7 @@ button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18p
   var btn = document.getElementById('senden'), st = document.getElementById('status'), weg = document.getElementById('weg');
   var pos = null, gesendet = false, timer = null, zuletzt = 0;
   var zeige = function(){}, zeigeNase = function(){}, zeichneAndereRef = function(){}, zeigeTierRef = function(){};
-  var topic = 'https://ntfy.sh/tp-sa-' + raum.toLowerCase();
+  var topic = 'https://ntfy.envs.net/tp-sa-' + raum.toLowerCase();
 
   function zuFeld(e){
     var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
